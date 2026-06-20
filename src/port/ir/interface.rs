@@ -113,6 +113,16 @@ impl ComponentKind {
             Self::Layer | Self::Rect | Self::Text | Self::Graphic | Self::Model | Self::Line
         )
     }
+
+    /// Whether a target keeps this kind as-is (vs lowering it). Primitives always;
+    /// the **list** (type 16) when the target's `cc_list` capability is present. Other
+    /// composites (button/check/grid/radiogroup/…) must still be lowered — only the
+    /// list family landed on 910 (2026-06-18), so `cc_list` is list-specific here, not
+    /// a blanket "any composite" flag.
+    #[must_use]
+    pub const fn keepable(self, cc_list: bool) -> bool {
+        self.is_primitive() || (matches!(self, Self::List) && cc_list)
+    }
 }
 
 /// The text-part fields recovered from a component (a `type 4` text body or the

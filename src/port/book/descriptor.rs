@@ -116,10 +116,14 @@ pub struct StackEffect {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Capabilities {
     /// The `cc_list` / dropdown component family (component type 16 +
-    /// `cc_setondropdownselect`). False on 910 → the list/dropdown must be lowered
-    /// to a server-driven layer (or the construct fails loud).
+    /// `cc_setondropdownselect`). True on 910 since 2026-06-18: the client decodes,
+    /// renders, and runs the type-16 list + the select hook (`onlistselect`), so the
+    /// transcoder preserves list components instead of lowering them.
     pub cc_list: bool,
-    /// The `cc_radiogroup_*` opcode family. False on 910.
+    /// The `cc_radiogroup_*` opcode family (component type 22 + `addoption` /
+    /// `setoptionselected`). True on 910 since 2026-06-20: the client decodes,
+    /// renders, and runs the type-22 radiogroup, so the multi-focus selector ports
+    /// natively (see reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md).
     pub cc_radiogroup: bool,
     /// Whether the cc-model addresses subcomponents by a sparse data id (true) or
     /// requires dense ids (false). Post the 2026-06-13 client change this is
@@ -137,11 +141,12 @@ pub struct Capabilities {
 
 impl Capabilities {
     /// The 910 base client's capabilities as of this session (plan §8): sparse
-    /// cc-ids landed; list/dropdown/radiogroup queued; no stylesheet text-colour
-    /// system; no modern-font decoder.
+    /// cc-ids landed; the list/dropdown family (type 16 + `cc_setondropdownselect`)
+    /// landed 2026-06-18; the radiogroup family (type 22) landed 2026-06-20; no
+    /// stylesheet text-colour system; no modern-font decoder.
     pub const BASE_910: Self = Self {
-        cc_list: false,
-        cc_radiogroup: false,
+        cc_list: true,
+        cc_radiogroup: true,
         cc_model_sparse: true,
         stylesheet: false,
         modern_fonts: false,

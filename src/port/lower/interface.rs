@@ -76,7 +76,7 @@ fn downcode_component(component: &mut Component, target: &BuildDescriptor) -> Re
     // A primitive type, or a target that can already represent the composite
     // family → keep unchanged. (Only the downcode rewrites the version/body; kept
     // components are re-versioned by the encoder.)
-    if component.kind.is_primitive() || target.capabilities.cc_list {
+    if component.kind.keepable(target.capabilities.cc_list) {
         return Ok(Downcoded::Kept);
     }
 

@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use rs3_cache_rs::cache::FlatCache;
-use rs3_cache_rs::constants::ARCHIVE_CLIENTSCRIPTS;
+use rs3_cache_rs::constants::{ARCHIVE_CLIENTSCRIPTS, ARCHIVE_CONFIG};
 use rs3_cache_rs::port::book::BuildDescriptor;
 use rs3_cache_rs::port::ritual::{self, PortedScript};
 use rs3_cache_rs::port::{lodestone, material_storage, relic};
@@ -72,7 +72,11 @@ fn cs2_port_reproduces_committed_ritual_scripts_byte_for_byte() {
     let d910 = BuildDescriptor::load(&data_dir(), 910).expect("910 descriptor");
 
     let source = ritual::cache_source(&cache, &index, &book_948);
-    let ported = ritual::port_ritual_scripts(&source, &d948, &d910)
+    let config_index = cache
+        .archive_index(ARCHIVE_CONFIG)
+        .expect("948 config index");
+    let tables = ritual::dbtable_cache_source(&cache, &config_index);
+    let ported = ritual::port_ritual_scripts(&source, &tables, &d948, &d910)
         .expect("port ritual scripts through the layer");
 
     // Map out_id → committed file text, asserting each ported listing matches.

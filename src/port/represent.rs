@@ -134,15 +134,9 @@ fn missing_op_bridge(op: &str) -> (Bridge, &'static str) {
             "948-only single-int-pop component/stylesheet opcode; neutralise to pop_int_discard",
         );
     }
-    if op.starts_with("cc_radiogroup")
-        || op == "cc_setondropdownselect"
-        || op.starts_with("cc_list")
-    {
-        return (
-            Bridge::ListToServerDriven,
-            "948-only list/dropdown/radiogroup opcode; lower to a server-driven layer or extend the client",
-        );
-    }
+    // cc_radiogroup_* (type 22) landed on 910 2026-06-20 and is now matched by
+    // `has_op` (the registry carries the family), so it no longer reaches this
+    // missing-op bridge.
     (
         Bridge::None,
         "948-only opcode with no registered lowering — register one, splice the family, or extend the client",
@@ -245,20 +239,6 @@ pub fn capability_findings(target: &BuildDescriptor) -> Vec<Finding> {
             ),
         });
     }
-    if !caps.cc_radiogroup {
-        findings.push(Finding {
-            script: None,
-            instr: None,
-            kind: FindingKind::CapabilityGap,
-            construct: "cc_radiogroup".to_string(),
-            bridge: Bridge::ListToServerDriven,
-            detail: format!(
-                "build {} has no cc_radiogroup component family; the multi-focus selector is \
-                 stubbed until the client gains it (descriptor.cc_radiogroup = true)",
-                target.build
-            ),
-        });
-    }
     if !caps.stylesheet {
         findings.push(Finding {
             script: None,
@@ -305,7 +285,7 @@ pub fn represent_interface(
 
     let mut findings = Vec::new();
     for (id, component) in ir.components.iter().enumerate() {
-        if component.needs_downcode() && !target.capabilities.cc_list {
+        if component.needs_downcode() && !component.kind.keepable(target.capabilities.cc_list) {
             let label = match &component.body {
                 Body::Composite { text: Some(t), .. } if !t.text.is_empty() => {
                     format!("→ text (label \"{}\" survives)", t.text)
@@ -374,14 +354,19 @@ mod tests {
     }
 
     #[test]
-    fn flags_dropdown_opcode_as_list_bridge() {
+    fn dropdown_opcode_is_now_representable() {
+        // cc_setondropdownselect landed on 910 (registry id 1497) 2026-06-18, mapping to the
+        // onlistselect hook; it is no longer a missing op, so the pass emits no finding for it
+        // (was MissingOp / ListToServerDriven).
         let f = represent_script(
             &ir(vec![Insn::bare("cc_setondropdownselect")]),
             Some(17790),
             &target_910(),
         );
-        assert_eq!(f[0].kind, FindingKind::MissingOp);
-        assert_eq!(f[0].bridge, Bridge::ListToServerDriven);
+        assert!(
+            f.is_empty(),
+            "cc_setondropdownselect must be representable on 910, got {f:?}"
+        );
     }
 
     #[test]
@@ -398,9 +383,18 @@ mod tests {
     }
 
     #[test]
-    fn capability_gaps_include_cc_list_and_fonts() {
+    fn capability_gaps_exclude_cc_list_and_radiogroup_include_fonts() {
         let f = capability_findings(&target_910());
-        assert!(f.iter().any(|x| x.construct == "cc_list"));
+        // cc_list landed on 910 2026-06-18 — no longer a capability gap.
+        assert!(
+            !f.iter().any(|x| x.construct == "cc_list"),
+            "cc_list must no longer be a 910 capability gap"
+        );
+        // cc_radiogroup (type 22) landed on 910 2026-06-20 — no longer a capability gap.
+        assert!(
+            !f.iter().any(|x| x.construct == "cc_radiogroup"),
+            "cc_radiogroup must no longer be a 910 capability gap"
+        );
         assert!(f.iter().any(|x| x.construct == "modern_fonts"));
     }
 

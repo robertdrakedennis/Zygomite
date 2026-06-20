@@ -19,15 +19,15 @@ fn is_push_int_local(insn: &Insn, slot: i32) -> bool {
     insn.op == "push_int_local" && matches!(insn.operand, Operand::LocalRef(v) if v == slot)
 }
 
-/// Whether `insn` is a `gosub_with_params <id>` (call to source id `id`).
-fn is_call(insn: &Insn, id: i32) -> bool {
-    insn.op == "gosub_with_params" && matches!(&insn.operand, Operand::Call(p) if p.source_id == id)
-}
-
-/// 17785 — drop the per-row `cc_setonbuttonclick` (948-only) and the focus-id
-/// over-return fix. Mirrors the `sid == 17785` branch + `_fix_17785_focus_id_overreturn`.
+/// 17785 — drop the per-row `cc_setonbuttonclick` (948-only). The focus-id
+/// OVER-RETURN fix the Python carried (`_fix_17785_focus_id_overreturn`) is GONE:
+/// it patched the CALLER to discard the two extra tuple ints that 17503 returned
+/// when 17503 was mis-ported to a whole-tuple read. Now [`lower::dbfield_select_element`]
+/// fixes 17503 at the READER (it returns exactly the focus id, as in 948), so the
+/// caller is the faithful routine port — no over-return to undo. Mirrors only the
+/// `cc_setonbuttonclick` half of the `sid == 17785` branch.
 fn surgical_17785(ir: &mut Cs2Ir) -> Result<()> {
-    // (1) Neutralise the 5-instruction cc_setonbuttonclick callback block
+    // Neutralise the 5-instruction cc_setonbuttonclick callback block
     //     zero-shift to a stack-neutral no-op (push 0 / pop / push 0 / pop /
     //     branch-to-next), preserving the instruction count.
     let hits: Vec<usize> = ir
@@ -72,74 +72,6 @@ fn surgical_17785(ir: &mut Cs2Ir) -> Result<()> {
         op: "branch".into(),
         operand: Operand::Jump((k + 1) as i32),
     };
-
-    // (2) focus-id over-return fix.
-    fix_17785_focus_id_overreturn(ir)
-}
-
-/// The db_getfield multi-tuple OVER-RETURN fix for 17785 (the list re-layout
-/// `cc_find` crash). Mirrors `_fix_17785_focus_id_overreturn`.
-fn fix_17785_focus_id_overreturn(ir: &mut Cs2Ir) -> Result<()> {
-    const SCRATCH: i32 = 15; // fresh int local (header bumped 15→16 in the driver).
-    let gosubs: Vec<usize> = ir
-        .code
-        .iter()
-        .enumerate()
-        .filter(|(_, l)| is_call(l, 17503))
-        .map(|(i, _)| i)
-        .collect();
-    if gosubs.len() != 3 {
-        bail!(
-            "script 17785: expected 3 gosub 17503 sites, found {}",
-            gosubs.len()
-        );
-    }
-    let cc_find_sites: Vec<usize> = gosubs
-        .iter()
-        .copied()
-        .filter(|&i| i + 1 < ir.code.len() && ir.code[i + 1].op == "cc_find")
-        .collect();
-    let pop_sites: Vec<usize> = gosubs
-        .iter()
-        .copied()
-        .filter(|&i| i + 1 < ir.code.len() && ir.code[i + 1].op == "pop_int_local")
-        .collect();
-    if cc_find_sites.len() != 1 || pop_sites.len() != 2 {
-        bail!(
-            "script 17785: unexpected 17503 site shapes (cc_find={cc_find_sites:?}, pop={pop_sites:?})"
-        );
-    }
-    let relayout_site = cc_find_sites[0];
-    let build_site = *pop_sites.iter().min().expect("two pop sites");
-    let consume = build_site + 1; // the build site's own pop_int_local, re-emitted.
-
-    let mut rb = Rebuilder::new();
-    for (i, insn) in ir.code.iter().enumerate() {
-        rb.begin();
-        if i == consume {
-            // Skipped (re-emitted next to its gosub at build_site). The Python
-            // `continue`s, recording old_to_new[i] = current out len.
-            continue;
-        }
-        rb.push(insn.clone());
-        if i == relayout_site {
-            rb.push(Insn {
-                op: "pop_int_local".into(),
-                operand: Operand::LocalRef(SCRATCH),
-            }); // focusIdx (top)
-            rb.push(Insn::bare("pop_int_discard")); // qty
-            rb.push(Insn::bare("pop_int_discard")); // item
-            rb.push(Insn {
-                op: "push_int_local".into(),
-                operand: Operand::LocalRef(SCRATCH),
-            }); // re-push focusIdx
-        } else if i == build_site {
-            rb.push(ir.code[build_site + 1].clone()); // original pop_int_local
-            rb.push(Insn::bare("pop_int_discard")); // qty
-            rb.push(Insn::bare("pop_int_discard")); // item
-        }
-    }
-    ir.code = rb.finish();
     Ok(())
 }
 
@@ -247,54 +179,30 @@ fn renumber_skipping_placeholder(code: &mut [Insn], old_to_new: &[usize], placeh
     let _ = renumber_with_map; // keep the import used in the non-placeholder path.
 }
 
-/// 17804 — stub the multi-focus radiogroup branch. Mirrors the `sid == 17804`
-/// branch: retarget the entry guard to the branch exit (unreachable body) and make
-/// the 3 now-dead unmapped ops a valid 910 op. Zero-shift.
-fn surgical_17804(ir: &mut Cs2Ir) -> Result<()> {
-    let add: Vec<usize> = ir
+/// 17804 — the multi-focus radiogroup branch (UN-STUBBED 2026-06-20). The 910
+/// client gained the `cc_radiogroup_*` opcode family (component type 22 +
+/// `cc_radiogroup_addoption` / `cc_radiogroup_setoptionselected`; see
+/// reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md), so the real ops are now
+/// registered 910 opcodes that survive the routine port untouched — the encoder
+/// resolves them by name to the new 910 ids exactly like any other op. This is no
+/// longer a surgical rewrite; the function is retained only as a STRUCTURAL GUARD
+/// that asserts the donor still decodes the expected radiogroup op shape (1 addoption
+/// + 2 setoptionselected), so a future donor-decode change is caught at port time.
+/// Takes `&Cs2Ir` (read-only) — unlike 17785/17523 it performs no rewrite.
+fn surgical_17804(ir: &Cs2Ir) -> Result<()> {
+    let add = ir
         .code
         .iter()
-        .enumerate()
-        .filter(|(_, l)| l.op == "cc_radiogroup_addoption")
-        .map(|(i, _)| i)
-        .collect();
-    let sel: Vec<usize> = ir
+        .filter(|l| l.op == "cc_radiogroup_addoption")
+        .count();
+    let sel = ir
         .code
         .iter()
-        .enumerate()
-        .filter(|(_, l)| l.op == "cc_radiogroup_setoptionselected")
-        .map(|(i, _)| i)
-        .collect();
-    if add.len() != 1 || sel.len() != 2 {
-        bail!("script 17804: radiogroup op count changed (add={add:?}, sel={sel:?})");
+        .filter(|l| l.op == "cc_radiogroup_setoptionselected")
+        .count();
+    if add != 1 || sel != 2 {
+        bail!("script 17804: radiogroup op count changed (add={add}, sel={sel})");
     }
-    let k = add[0];
-    if k < 4 {
-        bail!("script 17804: radiogroup op too early");
-    }
-    let body_start = k - 2;
-    let skip = k - 3;
-    let guard = k - 4;
-    // The skip is `branch <exit>`.
-    let Operand::Jump(exit_target) = ir.code[skip].operand else {
-        bail!("script 17804: expected the radiogroup skip `branch <exit>` at instr {skip}");
-    };
-    if ir.code[skip].op != "branch" {
-        bail!("script 17804: expected `branch` at instr {skip}");
-    }
-    // The guard is `branch_equals <body_start>`.
-    if !(ir.code[guard].op == "branch_equals"
-        && matches!(ir.code[guard].operand, Operand::Jump(t) if t == body_start as i32))
-    {
-        bail!(
-            "script 17804: expected radiogroup entry guard `branch_equals {body_start}` at instr {guard}"
-        );
-    }
-    // Retarget the guard to the exit (skip the dead body).
-    ir.code[guard].operand = Operand::Jump(exit_target);
-    // Neutralise the dead radiogroup ops to a valid 910 op.
-    for &j in add.iter().chain(sel.iter()) {
-        ir.code[j] = Insn::bare("pop_int_discard");
-    }
+    // No rewrite: the radiogroup ops are emitted as real 910 ops by the encoder.
     Ok(())
 }

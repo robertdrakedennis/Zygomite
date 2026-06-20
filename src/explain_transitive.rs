@@ -41,7 +41,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 
-use crate::script::{CompiledScript, Operand, ScriptArgSignature};
+use crate::script::{CompiledScript, Instruction, Operand, ScriptArgSignature};
 
 /// A resolver from a *raw* clientscript id to its canonical group, plus the
 /// script→script call edges of a group.
@@ -59,9 +59,13 @@ pub trait ScriptSource {
     /// `None` when no script in the source matches.
     fn resolve(&self, raw_id: i32) -> Option<u32>;
 
-    /// The raw ids of the scripts a canonical group's script calls (every
-    /// `gosub_with_params`-style [`Operand::Script`] operand, in code order).
-    /// Empty when the group cannot be decoded or calls nothing.
+    /// The raw ids of the scripts a canonical group's script calls, in code order.
+    /// Two edge kinds: every `gosub_with_params`-style [`Operand::Script`] operand
+    /// ([`script_callees`]) AND every `cc_seton*`/`if_seton*` hook-callback script id
+    /// ([`hook_callees`]) — the callback is pushed as a plain int constant, not a
+    /// [`Operand::Script`], so the latter is required or scripts reachable only as a
+    /// hook callback (e.g. the ritual Output recompute 17805) are silently dropped.
+    /// Empty when the group cannot be decoded or calls/binds nothing.
     fn callees(&self, group: u32) -> Vec<i32>;
 
     /// The declared argument signature of a canonical group's script, when it can
@@ -85,6 +89,175 @@ pub fn script_callees(script: &CompiledScript) -> Vec<i32> {
             _ => None,
         })
         .collect()
+}
+
+/// A defensive bound on a hook's watcher-list length (mirrors
+/// `transpile::expr_recovery::MAX_CALLBACK_WATCHERS`): a count beyond this is a
+/// mis-parse, so the hook is skipped rather than walked off the script.
+const MAX_HOOK_WATCHERS: usize = 4096;
+
+/// Collect the *callback script ids* bound by a script's `cc_seton*` / `if_seton*`
+/// hook opcodes, in code order — the SECOND edge kind the closure walk must follow.
+///
+/// A hook opcode does not carry its callback as a `gosub_with_params`
+/// ([`Operand::Script`]) operand — [`script_callees`] would never see it. The
+/// callback's script id is pushed as a plain `push_constant_string int:<id>` at the
+/// BOTTOM of the hook's argument block, so a script reachable only as a hook callback
+/// (the motivating case: the ritual Output-recompute script 17805, registered by
+/// 17804's `cc_setonvartransmit`) is silently dropped from the closure unless these
+/// edges are followed too.
+///
+/// The hook-arg encoding (the same one
+/// `transpile::expr_recovery::recover_callback_literal` reconstructs) lays the block
+/// on the unified push-order stack as, from deepest to top:
+///   `script-id`, `bound-args…`, `watcher-count`+`watchers…` (only when present),
+///   `descriptor`, and — for `if_*` hooks only — a trailing `component`.
+/// The descriptor is the last string literal pushed; its chars are the bound-arg
+/// types and a trailing `'Y'` marks the watcher list. We recover the script id by
+/// walking back over that block from the opcode, skipping each value with a
+/// stack-balance count (so a computed argument — e.g. a `gosub` result — is stepped
+/// over correctly).
+///
+/// CONSERVATIVE BY DESIGN: when any value cannot be skipped or read unambiguously —
+/// an opcode whose stack shape we don't size here (a `gosub` of unknown return
+/// arity, arithmetic), a non-literal where a literal id/descriptor is required, or a
+/// `-1` "no callback" sentinel — the hook contributes NO edge. A missed edge only
+/// under-counts the dry-run; a guessed edge would invent a dangling dependency. A
+/// callback that is itself computed at runtime (a `gosub` return used as the id) is
+/// inherently undiscoverable statically and correctly yields no edge.
+#[must_use]
+pub fn hook_callees(script: &CompiledScript) -> Vec<i32> {
+    let code = &script.code;
+    let mut out = Vec::new();
+    for (index, instr) in code.iter().enumerate() {
+        if is_seton_hook_opcode(&instr.command)
+            && let Some(id) = hook_callback_id(code, index)
+        {
+            out.push(id);
+        }
+    }
+    out
+}
+
+/// `cc_seton*` / `if_seton*` — the interface hook opcodes that bind a callback
+/// script. Mirrors `transpile::expr_recovery::is_interface_hook_opcode` (kept local
+/// so the closure walk depends only on [`crate::script`]).
+fn is_seton_hook_opcode(cmd: &str) -> bool {
+    (cmd.starts_with("cc_") || cmd.starts_with("if_")) && cmd.contains("_seton")
+}
+
+/// Recover the literal callback script id bound by the hook opcode at `hook_index`,
+/// or `None` when it cannot be determined statically (see [`hook_callees`]).
+fn hook_callback_id(code: &[Instruction], hook_index: usize) -> Option<i32> {
+    // `if_*` hooks act on an explicit component pushed last; `cc_*` hooks act on the
+    // active component and push none. `top` tracks the final instruction of the value
+    // currently on top of the (push-order) stack as we peel the block back.
+    let has_component = code[hook_index].command.starts_with("if_");
+    let mut top = hook_index.checked_sub(1)?;
+    if has_component {
+        top = drop_top_value(code, top)?;
+    }
+
+    // The descriptor is the last literal string pushed: its chars are the bound-arg
+    // types, a trailing `'Y'` marks a watcher list.
+    let descriptor = literal_str(&code[top])?;
+    let (arg_types, has_watchers) = match descriptor.strip_suffix('Y') {
+        Some(rest) => (rest, true),
+        None => (descriptor, false),
+    };
+    let arg_count = arg_types.chars().count();
+    top = drop_top_value(code, top)?;
+
+    // A watcher list pushes its count then that many watcher ids below the descriptor.
+    if has_watchers {
+        let count = literal_int(&code[top])?;
+        let count = usize::try_from(count)
+            .ok()
+            .filter(|c| *c <= MAX_HOOK_WATCHERS)?;
+        top = drop_top_value(code, top)?;
+        for _ in 0..count {
+            top = drop_top_value(code, top)?;
+        }
+    }
+
+    // Then one bound argument per descriptor char; the script id is what remains.
+    for _ in 0..arg_count {
+        top = drop_top_value(code, top)?;
+    }
+
+    let id = literal_int(&code[top])?;
+    // `-1` is the documented "no callback" sentinel.
+    (id >= 0).then_some(id)
+}
+
+/// Step past the single stack value whose final instruction is `code[end]`, returning
+/// the final-instruction index of the value immediately below it (or `None` if that
+/// value runs off the start of the script or cannot be sized).
+fn drop_top_value(code: &[Instruction], end: usize) -> Option<usize> {
+    value_span_start(code, end)?.checked_sub(1)
+}
+
+/// The index of the FIRST instruction of the balanced expression that produces the
+/// single stack value ending at `code[end]`, via a reverse stack-balance walk. `None`
+/// when an instruction's stack shape is unknown here (so the value can't be sized) or
+/// the value's boundary is not clean.
+fn value_span_start(code: &[Instruction], end: usize) -> Option<usize> {
+    // `need` = stack values still owed to the expression above (start at 1: the top
+    // value itself). Each instruction, scanned right-to-left, supplies `pushes` of
+    // them and in turn owes `pops` from below.
+    let mut need: isize = 1;
+    let mut j = end as isize;
+    while j >= 0 {
+        let (pops, pushes) = net_stack_effect(&code[j as usize])?;
+        need = need - pushes as isize + pops as isize;
+        if need < 0 {
+            // The instruction straddles the value boundary (pushed more than owed) —
+            // not a clean single value, so bail.
+            return None;
+        }
+        if need == 0 {
+            return Some(j as usize);
+        }
+        j -= 1;
+    }
+    None
+}
+
+/// The `(pops, pushes)` a single instruction has on the unified value stack, or
+/// `None` for any opcode whose shape is not fixed here. Only the shapes that occur
+/// inside a hook's argument block are modelled: every push is one value, and
+/// `join_string` folds its `Count` parts into one. Everything else (a `gosub` of
+/// unknown return arity, control flow, arithmetic) returns `None` so the caller
+/// conservatively skips the hook rather than mis-aligning the block.
+fn net_stack_effect(instr: &Instruction) -> Option<(usize, usize)> {
+    let cmd = instr.command.as_str();
+    if cmd.starts_with("push_") {
+        return Some((0, 1));
+    }
+    if cmd == "join_string" {
+        if let Operand::Count(parts) = instr.operand {
+            return usize::try_from(parts).ok().map(|parts| (parts, 1));
+        }
+        return None;
+    }
+    None
+}
+
+/// The `i32` of a literal int push (`push_constant_string int:N` /
+/// `push_constant_int`), or `None` for any other instruction.
+fn literal_int(instr: &Instruction) -> Option<i32> {
+    match (instr.command.as_str(), &instr.operand) {
+        ("push_constant_string" | "push_constant_int", Operand::Int(value)) => Some(*value),
+        _ => None,
+    }
+}
+
+/// The `&str` of a literal string push (`push_constant_string str:"…"`), or `None`.
+fn literal_str(instr: &Instruction) -> Option<&str> {
+    match (instr.command.as_str(), &instr.operand) {
+        ("push_constant_string", Operand::Str(value)) => Some(value.as_str()),
+        _ => None,
+    }
 }
 
 /// The 910-base script roster: which canonical group ids the base cache already
@@ -720,5 +893,183 @@ mod tests {
         assert!(result.collisions.contains_key(&7853));
         assert!(result.missing_from_910.contains(&5360));
         assert!(result.missing_from_910.contains(&7853));
+    }
+
+    // --- hook-callback edges (cc_seton*/if_seton*) ----------------------------
+
+    fn insn(command: &str, operand: Operand) -> Instruction {
+        Instruction {
+            opcode: 0,
+            command: command.to_string(),
+            operand,
+        }
+    }
+    fn push_int(value: i32) -> Instruction {
+        insn("push_constant_string", Operand::Int(value))
+    }
+    fn push_str(value: &str) -> Instruction {
+        insn("push_constant_string", Operand::Str(value.to_string()))
+    }
+    fn push_local(slot: i32) -> Instruction {
+        insn("push_int_local", Operand::Local(slot))
+    }
+    fn script_of(code: Vec<Instruction>) -> CompiledScript {
+        CompiledScript {
+            name: None,
+            local_count_int: 0,
+            local_count_object: 0,
+            local_count_long: 0,
+            argument_count_int: 0,
+            argument_count_object: 0,
+            argument_count_long: 0,
+            code,
+        }
+    }
+
+    #[test]
+    fn hook_callees_follows_cc_setonvartransmit() {
+        // The motivating case (ritual 17804): callback 17805, one int arg (local 0),
+        // one watcher varp (11181, count 1), descriptor "iY". The script id is the
+        // deepest value of the block — invisible to `script_callees`.
+        let script = script_of(vec![
+            push_int(17805), // callback script id
+            push_local(0),   // bound arg ("i")
+            push_int(11181), // watcher (varp)
+            push_int(1),     // watcher count
+            push_str("iY"),  // descriptor
+            insn("cc_setonvartransmit", Operand::Byte(0)),
+        ]);
+        assert_eq!(hook_callees(&script), vec![17805]);
+        // …and `script_callees` still does NOT see it (no Script operand).
+        assert!(script_callees(&script).is_empty());
+    }
+
+    #[test]
+    fn hook_callees_follows_if_hook_with_trailing_component() {
+        // `if_*` hooks push an explicit component AFTER the descriptor (relic 14861:
+        // callback 14863, three args "iii", component 45285541). The component must be
+        // peeled before the descriptor.
+        let script = script_of(vec![
+            push_int(14863), // callback script id
+            push_int(-2_147_483_644),
+            push_int(1),
+            push_local(0),        // three args ("iii")
+            push_str("iii"),      // descriptor
+            push_int(45_285_541), // component (if_ only)
+            insn("if_setonop", Operand::Byte(0)),
+        ]);
+        assert_eq!(hook_callees(&script), vec![14863]);
+    }
+
+    #[test]
+    fn hook_callees_handles_empty_descriptor() {
+        // cc_setondropdownselect (ritual 17790): callback 17791, no args, descriptor "".
+        let script = script_of(vec![
+            push_int(17791),
+            push_str(""),
+            insn("cc_setondropdownselect", Operand::Byte(0)),
+        ]);
+        assert_eq!(hook_callees(&script), vec![17791]);
+    }
+
+    #[test]
+    fn hook_callees_skips_no_callback_sentinel() {
+        // A `-1` script id is "no callback" (ritual 20804's first cc_setontimer) — no edge.
+        let script = script_of(vec![
+            push_int(-1),
+            push_str(""),
+            insn("cc_setontimer", Operand::Byte(0)),
+        ]);
+        assert!(hook_callees(&script).is_empty());
+    }
+
+    #[test]
+    fn hook_callees_bails_on_computed_argument() {
+        // ritual 20804's second cc_setontimer: the arg (and the id) come from a `gosub`
+        // return of unknown arity — a dynamic callback with no static literal id. The
+        // walk must conservatively yield NO edge rather than guess.
+        let script = script_of(vec![
+            push_int(1213),
+            push_local(0),
+            insn("gosub_with_params", Operand::Script(9356)),
+            push_str("i"),
+            insn("cc_setontimer", Operand::Byte(0)),
+        ]);
+        assert!(hook_callees(&script).is_empty());
+        // The `gosub` itself is still a (separate) call edge `script_callees` follows.
+        assert_eq!(script_callees(&script), vec![9356]);
+    }
+
+    #[test]
+    fn hook_callees_collects_multiple_in_code_order() {
+        // Several hooks in one script (e.g. ritual render helper 20817): all callbacks,
+        // in code order, with a multi-arg "sii" block.
+        let script = script_of(vec![
+            // cc_setonmouserepeat 8799, args "sii"
+            push_int(8799),
+            insn("push_string_local", Operand::Local(1)),
+            push_int(-2_147_483_645),
+            push_int(-2_147_483_643),
+            push_str("sii"),
+            insn("cc_setonmouserepeat", Operand::Byte(0)),
+            // cc_setonop 14858, one arg "i"
+            push_int(14858),
+            push_local(8),
+            push_str("i"),
+            insn("cc_setonop", Operand::Byte(0)),
+        ]);
+        assert_eq!(hook_callees(&script), vec![8799, 14858]);
+    }
+
+    /// A [`ScriptSource`] over decoded [`CompiledScript`]s whose `callees()` follows
+    /// BOTH edge kinds — exactly the real `donor_script_source` wiring — so the closure
+    /// walk can be exercised over hook edges end-to-end.
+    struct ScriptMapSource {
+        scripts: BTreeMap<u32, CompiledScript>,
+    }
+
+    impl ScriptSource for ScriptMapSource {
+        fn resolve(&self, raw_id: i32) -> Option<u32> {
+            if raw_id < 0 {
+                return None;
+            }
+            let raw = raw_id as u32;
+            if self.scripts.contains_key(&raw) {
+                return Some(raw);
+            }
+            let group = raw >> 16;
+            self.scripts.contains_key(&group).then_some(group)
+        }
+        fn callees(&self, group: u32) -> Vec<i32> {
+            match self.scripts.get(&group) {
+                Some(script) => {
+                    let mut callees = script_callees(script);
+                    callees.extend(hook_callees(script));
+                    callees
+                }
+                None => Vec::new(),
+            }
+        }
+    }
+
+    #[test]
+    fn closure_walk_follows_hook_callback_edges_end_to_end() {
+        // Interface seed 100 → 100 binds 200 via a hook callback only (no gosub). 200 is
+        // donor-new and reachable ONLY through the hook, so the walk must splice it.
+        let mut scripts = BTreeMap::new();
+        scripts.insert(
+            100,
+            script_of(vec![
+                push_int(200),
+                push_str(""),
+                insn("cc_setonop", Operand::Byte(0)),
+            ]),
+        );
+        scripts.insert(200, script_of(Vec::new()));
+        let source = ScriptMapSource { scripts };
+        let base = SetRoster::new(BTreeSet::new());
+        let result = transitive_script_closure([100], &source, &base);
+        assert_eq!(result.closure, BTreeSet::from([100, 200]));
+        assert_eq!(result.missing_from_910, BTreeSet::from([100, 200]));
     }
 }

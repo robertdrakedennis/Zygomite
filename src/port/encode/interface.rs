@@ -42,7 +42,7 @@ pub struct EncodedGroup {
 /// `target` gates the composite-widget capability: a non-primitive kind on a
 /// target without `cc_list` is an unrepresentable construct → a precise error.
 pub fn encode_component(component: &Component, target: &BuildDescriptor) -> Result<Vec<u8>> {
-    if !component.kind.is_primitive() && !target.capabilities.cc_list {
+    if !component.kind.keepable(target.capabilities.cc_list) {
         bail!(
             "component kind {:?} (type {}) is not representable on build {}: it is a composite \
              widget with no 910 Component.decode body. Lower it (lower::list_to_server_driven) \
