@@ -166,12 +166,16 @@ pub enum Command {
     /// cargo run --release -- decode --archive 13 --group 26
     /// ```
     Decode {
-        /// Cache archive id (used for `auto` inference + reporting).
+        /// Cache archive id. Required for `--format auto` (it infers the format
+        /// from the archive); optional otherwise — defaults to the format's
+        /// canonical archive, used only for reporting.
         #[arg(long)]
-        archive: u32,
-        /// Group id within the archive. For config formats packed by config
-        /// group (dbtable/dbrow/param) this is overridden by the canonical
-        /// config group, so any value works there.
+        archive: Option<u32>,
+        /// For `enum` / `dbrow`, the config ENTITY id (e.g. `--format dbrow
+        /// --group 7591` decodes dbrow 7591; it is split into pack group+file
+        /// per Js5ConfigGroup). For `dbtable` / `param` it is overridden by the
+        /// canonical config group. For everything else it is a literal pack
+        /// group whose files are all dumped.
         #[arg(long)]
         group: u32,
         /// Output format: auto|sprite|fontmetrics|fontmetrics2|ttf|interface|
@@ -184,6 +188,11 @@ pub enum Command {
         /// (`cache/rs3-cache/948-all/pack`) automatically.
         #[arg(long, default_value = crate::decode::DEFAULT_PACK_ROOT)]
         pack_root: PathBuf,
+        /// Export decoded sprites to this PNG path (`--format sprite` only). For
+        /// a multi-sprite sheet the sprite index is inserted before the
+        /// extension (`foo.png` → `foo.0.png`, …).
+        #[arg(long)]
+        png: Option<PathBuf>,
         /// Emit the dump as JSON instead of a human summary.
         #[arg(long)]
         json: bool,
@@ -1559,15 +1568,27 @@ pub fn run(cli: Cli) -> Result<()> {
         group,
         format,
         pack_root,
+        png,
         json,
     } = &cli.command
     {
         let format = format.parse::<crate::decode::Format>()?;
+        // `--archive` is optional: required for `auto` (it infers the format),
+        // else defaults to the format's canonical archive (reporting only).
+        let archive = match archive {
+            Some(a) => *a,
+            None => format.canonical_archive().ok_or_else(|| {
+                crate::error::CacheError::message(
+                    "decode --format auto needs --archive to infer the format",
+                )
+            })?,
+        };
         return Ok(crate::decode::run(&crate::decode::DecodeOptions {
-            archive: *archive,
+            archive,
             group: *group,
             format,
             pack_root: pack_root.as_path(),
+            png: png.as_deref(),
             json: *json,
         })?);
     }

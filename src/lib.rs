@@ -51,6 +51,7 @@ pub mod port;
 pub mod protocol_registry;
 pub mod script;
 pub mod script_transpile;
+pub mod sprite;
 pub mod stack_effects;
 pub mod transpile;
 pub mod ts_idgen;

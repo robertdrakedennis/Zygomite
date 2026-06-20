@@ -5,16 +5,22 @@
 //!      `explain-interface` / (font) — a group absent from the runtime overlay
 //!      pack is served from the donor pack (`cache/rs3-cache/948-all/pack`) with
 //!      a note, and "neither pack has it" errors quote the exact `--pack-root`.
+//!   C. id-addressed config decode: `--format enum`/`--format dbrow --group N`
+//!      decode the single config ENTITY `N` (split into `(pack group, file)` per
+//!      `Js5ConfigGroup`, matching `EnumType.list`/`DBRowType.list`), and dbrow
+//!      output carries typed `ScriptVarType` column tuples.
 //!
 //! Two tiers, mirroring the other oracles:
-//!   * Hermetic (always runs): the `auto` inference table and the
-//!     genuine-unknown error text — no cache/pack dependency.
+//!   * Hermetic (always runs): the `auto` inference table, the genuine-unknown
+//!     error text, the entity-id split math, and the `ScriptVarType` name table —
+//!     no cache/pack dependency.
 //!   * Live (pack-gated, skips cleanly when the packs are absent): the actual
 //!     decode + donor fallback against the in-repo runtime overlay + donor packs.
 
 use std::path::{Path, PathBuf};
 
-use rs3_cache_rs::decode::{self, DecodeOptions, FORMAT_NAMES, Format};
+use rs3_cache_rs::config::script_var_type_name;
+use rs3_cache_rs::decode::{self, DecodeOptions, EntitySplit, FORMAT_NAMES, Format};
 
 // ─────────────────────────────── hermetic ───────────────────────────────
 
@@ -80,6 +86,7 @@ fn auto_unknown_archive_lists_formats() {
         group: 0,
         format: Format::Auto,
         pack_root: &nowhere,
+        png: None,
         json: true,
     })
     .expect_err("auto on unknown archive 39 must error");
@@ -93,6 +100,85 @@ fn auto_unknown_archive_lists_formats() {
         msg.contains("npc") && msg.contains("dbtable") && msg.contains("--format"),
         "auto error must list valid --format values; got: {msg}"
     );
+}
+
+/// Gap C: the id-addressed config formats split `--group` (the entity id) into
+/// the SAME `(pack group, file)` the client/server `Js5ConfigGroup` uses, while
+/// every block-browsed format keeps `--group` as a literal pack group (`None`).
+/// Locks the exact split math the "group absent" bug got wrong, with no I/O.
+#[test]
+fn entity_split_matches_js5configgroup() {
+    // enum: ENUMTYPE bits=8 → group id>>8, file id&0xff (ConfigEnum archive).
+    assert_eq!(
+        Format::Enum.entity_split(16993),
+        Some(EntitySplit {
+            group: 66,
+            file: 97
+        }),
+        "enum 16993 → group 66 file 97 (16993>>8, 16993&0xff)"
+    );
+    // dbrow: DBROWTYPE bits=0 → group 41 (DBROWTYPE.id), file = id (Config archive).
+    assert_eq!(
+        Format::DbRow.entity_split(7591),
+        Some(EntitySplit {
+            group: 41,
+            file: 7591
+        }),
+        "dbrow 7591 → group 41 file 7591"
+    );
+    // Block-browsed formats are NOT id-addressed (whole pack group dumped).
+    for f in [
+        Format::DbTable,
+        Format::Param,
+        Format::Npc,
+        Format::Obj,
+        Format::Struct,
+        Format::Interface,
+        Format::Sprite,
+    ] {
+        assert_eq!(f.entity_split(123), None, "{f:?} must not be id-addressed");
+    }
+}
+
+/// `canonical_archive` inverts the `auto` table (so `--archive` can be omitted
+/// for a concrete format), and `Auto` alone has no archive (forcing `--archive`).
+#[test]
+fn canonical_archive_inverts_auto() {
+    for (f, archive) in [
+        (Format::Enum, 17u32),
+        (Format::DbRow, 41),
+        (Format::DbTable, 40),
+        (Format::Npc, 18),
+        (Format::Obj, 19),
+        (Format::Struct, 22),
+        (Format::Interface, 3),
+    ] {
+        assert_eq!(f.canonical_archive(), Some(archive), "{f:?} archive");
+    }
+    assert_eq!(Format::Auto.canonical_archive(), None);
+}
+
+/// The `ScriptVarType` id→name table (used for typed dbrow/enum output) matches
+/// the server `ScriptVarType.ts` ground truth for the ids the recipe tables use,
+/// and returns `None` for an undefined id.
+#[test]
+fn script_var_type_names_match_server() {
+    let cases = [
+        (0u16, "int"),
+        (9, "component"),
+        (13, "namedobj"),
+        (17, "stat"),
+        (32, "npc"),
+        (33, "obj"),
+        (36, "string"),
+        (74, "dbrow"),
+        (129, "dbtable"),
+    ];
+    for (id, name) in cases {
+        assert_eq!(script_var_type_name(id), Some(name), "type id {id}");
+    }
+    // 130 is an undefined gap in ScriptVarType.ts.
+    assert_eq!(script_var_type_name(130), None);
 }
 
 // ──────────────────────────────── live ─────────────────────────────────
@@ -130,6 +216,7 @@ fn live_auto_decodes_npc_obj_dbtable() {
         group: 0,
         format: Format::Auto,
         pack_root: &root,
+        png: None,
         json: true,
     })
     .expect("auto-decode npc archive 18 group 0");
@@ -146,6 +233,7 @@ fn live_auto_decodes_npc_obj_dbtable() {
         group: 0,
         format: Format::Auto,
         pack_root: &root,
+        png: None,
         json: true,
     })
     .expect("auto-decode obj archive 19 group 0");
@@ -159,6 +247,7 @@ fn live_auto_decodes_npc_obj_dbtable() {
         group: 999,
         format: Format::Auto,
         pack_root: &root,
+        png: None,
         json: true,
     })
     .expect("auto-decode dbtable archive 40");
@@ -194,6 +283,7 @@ fn live_decode_falls_back_to_donor_for_donor_only_group() {
         group,
         format: Format::Interface,
         pack_root: &runtime,
+        png: None,
         json: true,
     })
     .unwrap_or_else(|e| panic!("decode donor-only interface {group} via fallback: {e}"));
@@ -228,6 +318,7 @@ fn live_neither_pack_error_names_donor_root() {
         group: 999_999,
         format: Format::Interface,
         pack_root: &root,
+        png: None,
         json: true,
     })
     .expect_err("a group in neither pack must error");
@@ -286,4 +377,111 @@ fn donor_only_interface_group(runtime: &Path, donor: &Path) -> Option<u32> {
     let rt = PackArchive::open(&runtime.join("client.interfaces.js5")).ok()?;
     let dn = PackArchive::open(&donor.join("client.interfaces.js5")).ok()?;
     dn.group_ids().find(|&g| !rt.has_group(g))
+}
+
+/// `true` when the runtime overlay's config + enum packs are present, so the
+/// id-addressed live tests can run. (These don't need the donor pack.)
+fn runtime_config_packs_present() -> bool {
+    runtime_pack_root().join("client.config.js5").is_file()
+        && runtime_pack_root().join("client.enum.config.js5").is_file()
+}
+
+/// A dbrow's typed column by column index, from a decoded dbrow file value.
+fn dbrow_column(dbrow: &serde_json::Value, column: u64) -> Option<&serde_json::Value> {
+    dbrow
+        .get("columns")?
+        .as_array()?
+        .iter()
+        .find(|c| c.get("column").and_then(serde_json::Value::as_u64) == Some(column))
+}
+
+/// Gap C live: `decode --format dbrow --group N` decodes the single dbrow `N`
+/// (id-addressed, NOT a whole-group dump) with typed `ScriptVarType` column
+/// tuples — verified against the server ground truth (`RitualPedestal.ts` reads
+/// table-235 recipe rows; column 3 is the `(focusItem, qty, focusComponentId)`
+/// tuple whose element index 2 is the focus component id).
+#[test]
+fn live_decode_dbrow_by_id() {
+    if !runtime_config_packs_present() {
+        eprintln!("SKIP live_decode_dbrow_by_id: runtime config pack absent");
+        return;
+    }
+    let root = runtime_pack_root();
+
+    // dbrow 7591 "Makeshift communion".
+    let row = decode::decode(&DecodeOptions {
+        archive: 41,
+        group: 7591,
+        format: Format::DbRow,
+        pack_root: &root,
+        png: None,
+        json: true,
+    })
+    .expect("decode dbrow 7591");
+    assert_eq!(row["format"], "dbrow");
+    assert_eq!(row["id"], 7591);
+    assert_eq!(
+        row["group"], 41,
+        "dbrow lives in Config group 41 (DBROWTYPE)"
+    );
+    assert_eq!(row["file"], 7591, "dbrow id IS the file within group 41");
+    assert_eq!(
+        row["file_count"], 1,
+        "exactly the addressed row, not the whole group"
+    );
+    let dbrow = &row["files"][0];
+    assert_eq!(dbrow["table"], 235);
+    let col3 = dbrow_column(dbrow, 3).expect("dbrow 7591 column 3");
+    assert_eq!(col3["types"], serde_json::json!(["obj", "int", "int"]));
+    assert_eq!(col3["rows"], serde_json::json!([[55243, 1, 1]]));
+
+    // dbrow 7659 "Lesser communion": same tuple schema, six rows.
+    let row = decode::decode(&DecodeOptions {
+        archive: 41,
+        group: 7659,
+        format: Format::DbRow,
+        pack_root: &root,
+        png: None,
+        json: true,
+    })
+    .expect("decode dbrow 7659");
+    let col3 = dbrow_column(&row["files"][0], 3).expect("dbrow 7659 column 3");
+    assert_eq!(col3["types"], serde_json::json!(["obj", "int", "int"]));
+    // First tuple [526, 1, 16] — focus component id (element 2) = 16.
+    assert_eq!(col3["rows"][0], serde_json::json!([526, 1, 16]));
+}
+
+/// Gap C live: `decode --format enum --group N` decodes the single enum `N`,
+/// resolving 16993 → pack group 66 file 97 (the split the "group absent" bug
+/// missed). Enum 16993 is the ritual recipe Level-sort: 25 dbrow ids.
+#[test]
+fn live_decode_enum_by_id() {
+    if !runtime_config_packs_present() {
+        eprintln!("SKIP live_decode_enum_by_id: runtime config pack absent");
+        return;
+    }
+    let root = runtime_pack_root();
+    let e = decode::decode(&DecodeOptions {
+        archive: 17,
+        group: 16993,
+        format: Format::Enum,
+        pack_root: &root,
+        png: None,
+        json: true,
+    })
+    .expect("decode enum 16993");
+    assert_eq!(e["format"], "enum");
+    assert_eq!(e["id"], 16993);
+    assert_eq!(e["group"], 66, "enum 16993 → group 16993>>8 = 66");
+    assert_eq!(e["file"], 97, "enum 16993 → file 16993&0xff = 97");
+    let en = &e["files"][0];
+    assert_eq!(
+        en["id"], 16993,
+        "reconstructed enum id, not the raw file id"
+    );
+    assert_eq!(en["output_type_id"], 74, "outputs dbrow (ScriptVarType 74)");
+    let values = en["values"].as_array().expect("enum values");
+    assert_eq!(values.len(), 25, "Level-sort enum has 25 recipe entries");
+    // value[0] is the first recipe dbrow id (Makeshift communion = 7591).
+    assert_eq!(values[0]["value"]["value"], 7591);
 }
