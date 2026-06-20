@@ -3,7 +3,7 @@
   "summary": {
     "errors": 0,
     "warnings": 1,
-    "infos": 2184
+    "infos": 2110
   },
   "findings": [
     {
@@ -2324,6 +2324,426 @@
       "message": "registry name `field6563` has no stack-effects.txt row"
     },
     {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1437,
+      "name": "if_getnextcategorysubid",
+      "message": "registry name `if_getnextcategorysubid` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1439,
+      "name": "cc_deleteallnested",
+      "message": "registry name `cc_deleteallnested` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1441,
+      "name": "cc_list_setenabled",
+      "message": "registry name `cc_list_setenabled` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1442,
+      "name": "cc_list_setvisible",
+      "message": "registry name `cc_list_setvisible` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1443,
+      "name": "cc_list_getenabled",
+      "message": "registry name `cc_list_getenabled` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1444,
+      "name": "cc_list_getvisible",
+      "message": "registry name `cc_list_getvisible` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1445,
+      "name": "cc_list_setselectionlimit",
+      "message": "registry name `cc_list_setselectionlimit` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1446,
+      "name": "cc_list_getselectionlimit",
+      "message": "registry name `cc_list_getselectionlimit` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1447,
+      "name": "cc_list_getnumselected",
+      "message": "registry name `cc_list_getnumselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1448,
+      "name": "cc_list_getselected",
+      "message": "registry name `cc_list_getselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1449,
+      "name": "cc_list_setisselected",
+      "message": "registry name `cc_list_setisselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1450,
+      "name": "cc_list_isselected",
+      "message": "registry name `cc_list_isselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1451,
+      "name": "cc_list_clearselection",
+      "message": "registry name `cc_list_clearselection` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1452,
+      "name": "cc_list_exists",
+      "message": "registry name `cc_list_exists` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1453,
+      "name": "cc_list_clear",
+      "message": "registry name `cc_list_clear` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1454,
+      "name": "cc_list_addentry",
+      "message": "registry name `cc_list_addentry` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1455,
+      "name": "cc_list_setentries",
+      "message": "registry name `cc_list_setentries` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1456,
+      "name": "cc_list_isdropdown",
+      "message": "registry name `cc_list_isdropdown` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1457,
+      "name": "cc_list_setdropdownnumentries",
+      "message": "registry name `cc_list_setdropdownnumentries` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1458,
+      "name": "cc_list_getdropdownnumentries",
+      "message": "registry name `cc_list_getdropdownnumentries` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1459,
+      "name": "cc_list_setinteractioncolours",
+      "message": "registry name `cc_list_setinteractioncolours` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1460,
+      "name": "cc_list_getinteractioncolours",
+      "message": "registry name `cc_list_getinteractioncolours` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1461,
+      "name": "cc_list_setentryicon",
+      "message": "registry name `cc_list_setentryicon` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1462,
+      "name": "cc_list_setentryicons",
+      "message": "registry name `cc_list_setentryicons` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1463,
+      "name": "cc_list_getentryheight",
+      "message": "registry name `cc_list_getentryheight` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1464,
+      "name": "cc_list_setentryheight",
+      "message": "registry name `cc_list_setentryheight` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1465,
+      "name": "cc_list_setdropdownbuttonparams",
+      "message": "registry name `cc_list_setdropdownbuttonparams` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1466,
+      "name": "cc_list_getdropdownbuttonparams",
+      "message": "registry name `cc_list_getdropdownbuttonparams` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1467,
+      "name": "cc_list_setentryiconscale",
+      "message": "registry name `cc_list_setentryiconscale` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1468,
+      "name": "cc_list_getentryiconscale",
+      "message": "registry name `cc_list_getentryiconscale` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1469,
+      "name": "if_list_setenabled",
+      "message": "registry name `if_list_setenabled` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1470,
+      "name": "if_list_setvisible",
+      "message": "registry name `if_list_setvisible` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1471,
+      "name": "if_list_getenabled",
+      "message": "registry name `if_list_getenabled` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1472,
+      "name": "if_list_getvisible",
+      "message": "registry name `if_list_getvisible` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1473,
+      "name": "if_list_setselectionlimit",
+      "message": "registry name `if_list_setselectionlimit` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1474,
+      "name": "if_list_getselectionlimit",
+      "message": "registry name `if_list_getselectionlimit` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1475,
+      "name": "if_list_getnumselected",
+      "message": "registry name `if_list_getnumselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1476,
+      "name": "if_list_getselected",
+      "message": "registry name `if_list_getselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1477,
+      "name": "if_list_setisselected",
+      "message": "registry name `if_list_setisselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1478,
+      "name": "if_list_isselected",
+      "message": "registry name `if_list_isselected` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1479,
+      "name": "if_list_clearselection",
+      "message": "registry name `if_list_clearselection` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1480,
+      "name": "if_list_exists",
+      "message": "registry name `if_list_exists` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1481,
+      "name": "if_list_clear",
+      "message": "registry name `if_list_clear` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1482,
+      "name": "if_list_addentry",
+      "message": "registry name `if_list_addentry` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1483,
+      "name": "if_list_setentries",
+      "message": "registry name `if_list_setentries` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1484,
+      "name": "if_list_isdropdown",
+      "message": "registry name `if_list_isdropdown` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1485,
+      "name": "if_list_setdropdownnumentries",
+      "message": "registry name `if_list_setdropdownnumentries` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1486,
+      "name": "if_list_getdropdownnumentries",
+      "message": "registry name `if_list_getdropdownnumentries` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1487,
+      "name": "if_list_setinteractioncolours",
+      "message": "registry name `if_list_setinteractioncolours` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1488,
+      "name": "if_list_getinteractioncolours",
+      "message": "registry name `if_list_getinteractioncolours` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1489,
+      "name": "if_list_setentryicon",
+      "message": "registry name `if_list_setentryicon` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1490,
+      "name": "if_list_setentryicons",
+      "message": "registry name `if_list_setentryicons` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1491,
+      "name": "if_list_getentryheight",
+      "message": "registry name `if_list_getentryheight` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1492,
+      "name": "if_list_setentryheight",
+      "message": "registry name `if_list_setentryheight` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1493,
+      "name": "if_list_setdropdownbuttonparams",
+      "message": "registry name `if_list_setdropdownbuttonparams` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1494,
+      "name": "if_list_getdropdownbuttonparams",
+      "message": "registry name `if_list_getdropdownbuttonparams` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1495,
+      "name": "if_list_setentryiconscale",
+      "message": "registry name `if_list_setentryiconscale` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1496,
+      "name": "if_list_getentryiconscale",
+      "message": "registry name `if_list_getentryiconscale` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1497,
+      "name": "cc_setondropdownselect",
+      "message": "registry name `cc_setondropdownselect` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1498,
+      "name": "if_setondropdownselect",
+      "message": "registry name `if_setondropdownselect` has no stack-effects.txt row"
+    },
+    {
       "check": "C5b",
       "severity": "warning",
       "name": "cc_getparentlayer",
@@ -3082,12 +3502,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "cc_createchild",
-      "message": "opcodes-947.txt name `cc_createchild` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "cc_crmview_contains",
       "message": "opcodes-947.txt name `cc_crmview_contains` unmatched in registry (likely new 947 command)"
     },
@@ -3148,12 +3562,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "cc_deleteallnested",
-      "message": "opcodes-947.txt name `cc_deleteallnested` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "cc_find_layer",
       "message": "opcodes-947.txt name `cc_find_layer` unmatched in registry (likely new 947 command)"
     },
@@ -3162,12 +3570,6 @@
       "severity": "info",
       "name": "cc_find_parent",
       "message": "opcodes-947.txt name `cc_find_parent` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_findbycategory",
-      "message": "opcodes-947.txt name `cc_findbycategory` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -3462,174 +3864,6 @@
       "severity": "info",
       "name": "cc_invalidate",
       "message": "opcodes-947.txt name `cc_invalidate` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_addentry",
-      "message": "opcodes-947.txt name `cc_list_addentry` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_clear",
-      "message": "opcodes-947.txt name `cc_list_clear` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_clearselection",
-      "message": "opcodes-947.txt name `cc_list_clearselection` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_exists",
-      "message": "opcodes-947.txt name `cc_list_exists` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getdropdownbuttonparams",
-      "message": "opcodes-947.txt name `cc_list_getdropdownbuttonparams` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getdropdownnumentries",
-      "message": "opcodes-947.txt name `cc_list_getdropdownnumentries` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getenabled",
-      "message": "opcodes-947.txt name `cc_list_getenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getentryheight",
-      "message": "opcodes-947.txt name `cc_list_getentryheight` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getentryiconscale",
-      "message": "opcodes-947.txt name `cc_list_getentryiconscale` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getinteractioncolours",
-      "message": "opcodes-947.txt name `cc_list_getinteractioncolours` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getnumselected",
-      "message": "opcodes-947.txt name `cc_list_getnumselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getselected",
-      "message": "opcodes-947.txt name `cc_list_getselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getselectionlimit",
-      "message": "opcodes-947.txt name `cc_list_getselectionlimit` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_getvisible",
-      "message": "opcodes-947.txt name `cc_list_getvisible` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_isdropdown",
-      "message": "opcodes-947.txt name `cc_list_isdropdown` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_isselected",
-      "message": "opcodes-947.txt name `cc_list_isselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setdropdownbuttonparams",
-      "message": "opcodes-947.txt name `cc_list_setdropdownbuttonparams` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setdropdownnumentries",
-      "message": "opcodes-947.txt name `cc_list_setdropdownnumentries` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setenabled",
-      "message": "opcodes-947.txt name `cc_list_setenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setentries",
-      "message": "opcodes-947.txt name `cc_list_setentries` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setentryheight",
-      "message": "opcodes-947.txt name `cc_list_setentryheight` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setentryicon",
-      "message": "opcodes-947.txt name `cc_list_setentryicon` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setentryicons",
-      "message": "opcodes-947.txt name `cc_list_setentryicons` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setentryiconscale",
-      "message": "opcodes-947.txt name `cc_list_setentryiconscale` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setinteractioncolours",
-      "message": "opcodes-947.txt name `cc_list_setinteractioncolours` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setisselected",
-      "message": "opcodes-947.txt name `cc_list_setisselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setselectionlimit",
-      "message": "opcodes-947.txt name `cc_list_setselectionlimit` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_list_setvisible",
-      "message": "opcodes-947.txt name `cc_list_setvisible` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -4242,12 +4476,6 @@
       "severity": "info",
       "name": "cc_setonbuttonclick",
       "message": "opcodes-947.txt name `cc_setonbuttonclick` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_setondropdownselect",
-      "message": "opcodes-947.txt name `cc_setondropdownselect` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5080,18 +5308,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "if_createchild",
-      "message": "opcodes-947.txt name `if_createchild` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_createnested",
-      "message": "opcodes-947.txt name `if_createnested` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "if_crmview_contains",
       "message": "opcodes-947.txt name `if_crmview_contains` unmatched in registry (likely new 947 command)"
     },
@@ -5152,12 +5368,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "if_deleteallnested",
-      "message": "opcodes-947.txt name `if_deleteallnested` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "if_exists",
       "message": "opcodes-947.txt name `if_exists` unmatched in registry (likely new 947 command)"
     },
@@ -5196,12 +5406,6 @@
       "severity": "info",
       "name": "if_getmargins",
       "message": "opcodes-947.txt name `if_getmargins` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_getnextcategorysubid",
-      "message": "opcodes-947.txt name `if_getnextcategorysubid` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5454,174 +5658,6 @@
       "severity": "info",
       "name": "if_input_setup",
       "message": "opcodes-947.txt name `if_input_setup` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_addentry",
-      "message": "opcodes-947.txt name `if_list_addentry` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_clear",
-      "message": "opcodes-947.txt name `if_list_clear` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_clearselection",
-      "message": "opcodes-947.txt name `if_list_clearselection` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_exists",
-      "message": "opcodes-947.txt name `if_list_exists` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getdropdownbuttonparams",
-      "message": "opcodes-947.txt name `if_list_getdropdownbuttonparams` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getdropdownnumentries",
-      "message": "opcodes-947.txt name `if_list_getdropdownnumentries` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getenabled",
-      "message": "opcodes-947.txt name `if_list_getenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getentryheight",
-      "message": "opcodes-947.txt name `if_list_getentryheight` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getentryiconscale",
-      "message": "opcodes-947.txt name `if_list_getentryiconscale` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getinteractioncolours",
-      "message": "opcodes-947.txt name `if_list_getinteractioncolours` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getnumselected",
-      "message": "opcodes-947.txt name `if_list_getnumselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getselected",
-      "message": "opcodes-947.txt name `if_list_getselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getselectionlimit",
-      "message": "opcodes-947.txt name `if_list_getselectionlimit` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_getvisible",
-      "message": "opcodes-947.txt name `if_list_getvisible` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_isdropdown",
-      "message": "opcodes-947.txt name `if_list_isdropdown` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_isselected",
-      "message": "opcodes-947.txt name `if_list_isselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setdropdownbuttonparams",
-      "message": "opcodes-947.txt name `if_list_setdropdownbuttonparams` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setdropdownnumentries",
-      "message": "opcodes-947.txt name `if_list_setdropdownnumentries` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setenabled",
-      "message": "opcodes-947.txt name `if_list_setenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setentries",
-      "message": "opcodes-947.txt name `if_list_setentries` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setentryheight",
-      "message": "opcodes-947.txt name `if_list_setentryheight` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setentryicon",
-      "message": "opcodes-947.txt name `if_list_setentryicon` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setentryicons",
-      "message": "opcodes-947.txt name `if_list_setentryicons` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setentryiconscale",
-      "message": "opcodes-947.txt name `if_list_setentryiconscale` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setinteractioncolours",
-      "message": "opcodes-947.txt name `if_list_setinteractioncolours` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setisselected",
-      "message": "opcodes-947.txt name `if_list_setisselected` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setselectionlimit",
-      "message": "opcodes-947.txt name `if_list_setselectionlimit` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_list_setvisible",
-      "message": "opcodes-947.txt name `if_list_setvisible` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -6234,12 +6270,6 @@
       "severity": "info",
       "name": "if_setonbuttonclick",
       "message": "opcodes-947.txt name `if_setonbuttonclick` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_setondropdownselect",
-      "message": "opcodes-947.txt name `if_setondropdownselect` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -6990,18 +7020,6 @@
       "severity": "info",
       "name": "tostring_long",
       "message": "opcodes-947.txt name `tostring_long` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "ui_getcategory",
-      "message": "opcodes-947.txt name `ui_getcategory` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "ui_getdynid",
-      "message": "opcodes-947.txt name `ui_getdynid` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -8290,12 +8308,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "cc_createchild",
-      "message": "opcodes-948.txt name `cc_createchild` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "cc_crmview_contains",
       "message": "opcodes-948.txt name `cc_crmview_contains` unmatched in registry (likely new 948 command)"
     },
@@ -8356,12 +8368,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "cc_deleteallnested",
-      "message": "opcodes-948.txt name `cc_deleteallnested` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "cc_find_layer",
       "message": "opcodes-948.txt name `cc_find_layer` unmatched in registry (likely new 948 command)"
     },
@@ -8370,12 +8376,6 @@
       "severity": "info",
       "name": "cc_find_parent",
       "message": "opcodes-948.txt name `cc_find_parent` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_findbycategory",
-      "message": "opcodes-948.txt name `cc_findbycategory` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -8670,174 +8670,6 @@
       "severity": "info",
       "name": "cc_invalidate",
       "message": "opcodes-948.txt name `cc_invalidate` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_addentry",
-      "message": "opcodes-948.txt name `cc_list_addentry` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_clear",
-      "message": "opcodes-948.txt name `cc_list_clear` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_clearselection",
-      "message": "opcodes-948.txt name `cc_list_clearselection` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_exists",
-      "message": "opcodes-948.txt name `cc_list_exists` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getdropdownbuttonparams",
-      "message": "opcodes-948.txt name `cc_list_getdropdownbuttonparams` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getdropdownnumentries",
-      "message": "opcodes-948.txt name `cc_list_getdropdownnumentries` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getenabled",
-      "message": "opcodes-948.txt name `cc_list_getenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getentryheight",
-      "message": "opcodes-948.txt name `cc_list_getentryheight` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getentryiconscale",
-      "message": "opcodes-948.txt name `cc_list_getentryiconscale` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getinteractioncolours",
-      "message": "opcodes-948.txt name `cc_list_getinteractioncolours` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getnumselected",
-      "message": "opcodes-948.txt name `cc_list_getnumselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getselected",
-      "message": "opcodes-948.txt name `cc_list_getselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getselectionlimit",
-      "message": "opcodes-948.txt name `cc_list_getselectionlimit` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_getvisible",
-      "message": "opcodes-948.txt name `cc_list_getvisible` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_isdropdown",
-      "message": "opcodes-948.txt name `cc_list_isdropdown` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_isselected",
-      "message": "opcodes-948.txt name `cc_list_isselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setdropdownbuttonparams",
-      "message": "opcodes-948.txt name `cc_list_setdropdownbuttonparams` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setdropdownnumentries",
-      "message": "opcodes-948.txt name `cc_list_setdropdownnumentries` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setenabled",
-      "message": "opcodes-948.txt name `cc_list_setenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setentries",
-      "message": "opcodes-948.txt name `cc_list_setentries` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setentryheight",
-      "message": "opcodes-948.txt name `cc_list_setentryheight` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setentryicon",
-      "message": "opcodes-948.txt name `cc_list_setentryicon` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setentryicons",
-      "message": "opcodes-948.txt name `cc_list_setentryicons` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setentryiconscale",
-      "message": "opcodes-948.txt name `cc_list_setentryiconscale` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setinteractioncolours",
-      "message": "opcodes-948.txt name `cc_list_setinteractioncolours` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setisselected",
-      "message": "opcodes-948.txt name `cc_list_setisselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setselectionlimit",
-      "message": "opcodes-948.txt name `cc_list_setselectionlimit` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_list_setvisible",
-      "message": "opcodes-948.txt name `cc_list_setvisible` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -9450,12 +9282,6 @@
       "severity": "info",
       "name": "cc_setonbuttonclick",
       "message": "opcodes-948.txt name `cc_setonbuttonclick` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_setondropdownselect",
-      "message": "opcodes-948.txt name `cc_setondropdownselect` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -10288,18 +10114,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "if_createchild",
-      "message": "opcodes-948.txt name `if_createchild` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_createnested",
-      "message": "opcodes-948.txt name `if_createnested` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "if_crmview_contains",
       "message": "opcodes-948.txt name `if_crmview_contains` unmatched in registry (likely new 948 command)"
     },
@@ -10360,12 +10174,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "if_deleteallnested",
-      "message": "opcodes-948.txt name `if_deleteallnested` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "if_exists",
       "message": "opcodes-948.txt name `if_exists` unmatched in registry (likely new 948 command)"
     },
@@ -10404,12 +10212,6 @@
       "severity": "info",
       "name": "if_getmargins",
       "message": "opcodes-948.txt name `if_getmargins` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_getnextcategorysubid",
-      "message": "opcodes-948.txt name `if_getnextcategorysubid` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -10662,174 +10464,6 @@
       "severity": "info",
       "name": "if_input_setup",
       "message": "opcodes-948.txt name `if_input_setup` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_addentry",
-      "message": "opcodes-948.txt name `if_list_addentry` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_clear",
-      "message": "opcodes-948.txt name `if_list_clear` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_clearselection",
-      "message": "opcodes-948.txt name `if_list_clearselection` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_exists",
-      "message": "opcodes-948.txt name `if_list_exists` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getdropdownbuttonparams",
-      "message": "opcodes-948.txt name `if_list_getdropdownbuttonparams` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getdropdownnumentries",
-      "message": "opcodes-948.txt name `if_list_getdropdownnumentries` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getenabled",
-      "message": "opcodes-948.txt name `if_list_getenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getentryheight",
-      "message": "opcodes-948.txt name `if_list_getentryheight` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getentryiconscale",
-      "message": "opcodes-948.txt name `if_list_getentryiconscale` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getinteractioncolours",
-      "message": "opcodes-948.txt name `if_list_getinteractioncolours` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getnumselected",
-      "message": "opcodes-948.txt name `if_list_getnumselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getselected",
-      "message": "opcodes-948.txt name `if_list_getselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getselectionlimit",
-      "message": "opcodes-948.txt name `if_list_getselectionlimit` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_getvisible",
-      "message": "opcodes-948.txt name `if_list_getvisible` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_isdropdown",
-      "message": "opcodes-948.txt name `if_list_isdropdown` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_isselected",
-      "message": "opcodes-948.txt name `if_list_isselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setdropdownbuttonparams",
-      "message": "opcodes-948.txt name `if_list_setdropdownbuttonparams` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setdropdownnumentries",
-      "message": "opcodes-948.txt name `if_list_setdropdownnumentries` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setenabled",
-      "message": "opcodes-948.txt name `if_list_setenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setentries",
-      "message": "opcodes-948.txt name `if_list_setentries` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setentryheight",
-      "message": "opcodes-948.txt name `if_list_setentryheight` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setentryicon",
-      "message": "opcodes-948.txt name `if_list_setentryicon` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setentryicons",
-      "message": "opcodes-948.txt name `if_list_setentryicons` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setentryiconscale",
-      "message": "opcodes-948.txt name `if_list_setentryiconscale` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setinteractioncolours",
-      "message": "opcodes-948.txt name `if_list_setinteractioncolours` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setisselected",
-      "message": "opcodes-948.txt name `if_list_setisselected` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setselectionlimit",
-      "message": "opcodes-948.txt name `if_list_setselectionlimit` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_list_setvisible",
-      "message": "opcodes-948.txt name `if_list_setvisible` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -11442,12 +11076,6 @@
       "severity": "info",
       "name": "if_setonbuttonclick",
       "message": "opcodes-948.txt name `if_setonbuttonclick` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_setondropdownselect",
-      "message": "opcodes-948.txt name `if_setondropdownselect` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -12198,18 +11826,6 @@
       "severity": "info",
       "name": "tostring_long",
       "message": "opcodes-948.txt name `tostring_long` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "ui_getcategory",
-      "message": "opcodes-948.txt name `ui_getcategory` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "ui_getdynid",
-      "message": "opcodes-948.txt name `ui_getdynid` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",

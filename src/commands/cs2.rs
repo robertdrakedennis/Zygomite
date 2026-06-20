@@ -17,7 +17,7 @@ use crate::cli::shared::{
     format_script_source, load_script_group_names, print_json, sanitize_file_component, write_json,
     write_text,
 };
-use crate::constants::ARCHIVE_CLIENTSCRIPTS;
+use crate::constants::{ARCHIVE_CLIENTSCRIPTS, ARCHIVE_CONFIG};
 use crate::fixture::ensure_archive_complete;
 use crate::script::{CompiledScript, MIN_SCRIPT_BUILD, OpcodeBook, decode_script};
 
@@ -201,7 +201,11 @@ pub fn run_port(ctx: &CommandContext, opts: Cs2PortOpts) -> Result<()> {
     let d910 = BuildDescriptor::load(data_dir, 910)?;
     let source = ritual::cache_source(cache, &index, &book_948);
     let ported = match closure_of_interface {
-        1224 => ritual::port_ritual_scripts(&source, &d948, &d910)?,
+        1224 => {
+            let config_index = cache.archive_index(ARCHIVE_CONFIG)?;
+            let tables = ritual::dbtable_cache_source(cache, &config_index);
+            ritual::port_ritual_scripts(&source, &tables, &d948, &d910)?
+        }
         691 => relic::port_relic_scripts(&source, &d948, &d910)?,
         660 => {
             // The 9239 base augmentation needs a 910-base cache.

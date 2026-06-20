@@ -49,13 +49,23 @@ fn extract_real_registry_invariants() {
     let switch_src = std::fs::read_to_string(&switch_path).expect("read dispatch source");
     let switch = parse_switch(&switch_src, &switch_path).expect("parse switch");
 
-    // 1,432 contiguous case labels 0..=1431.
-    assert_eq!(switch.case_count, 1432, "case_count");
+    // 1,505 contiguous case labels 0..=1504 (1,432 base + 9 Tier-1 dynamic-create
+    // opcodes at 1432..=1440, see docs/plans/dynamic-ui-design-A.md §3; + 56 Tier-2
+    // static-list opcodes at 1441..=1496, see docs/plans/dynamic-ui-tier2-list.md —
+    // the cc_list_*/if_list_* families, 28 each; + the 2 list/dropdown SELECT-hook
+    // opcodes `cc_setondropdownselect` (1497) and `if_setondropdownselect` (1498)
+    // landed 2026-06-18, see docs/plans/dynamic-ui-tier2-list.md → onlistselect; + the
+    // 2 stylesheet-apply opcodes `cc_setstylesheet` (1499) and `if_setstylesheet` (1500)
+    // landed 2026-06-19, see reclass-data/docs/binary/cs2-ops/cc_setstylesheet.md; + the
+    // 4 radiogroup opcodes `cc/if_radiogroup_addoption` (1501/1502) and
+    // `cc/if_radiogroup_setoptionselected` (1503/1504) landed 2026-06-20, see
+    // reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md — the ritual multi-focus selector).
+    assert_eq!(switch.case_count, 1505, "case_count");
     let ids: Vec<u16> = switch.dispatches.keys().copied().collect();
     assert_eq!(*ids.first().unwrap(), 0);
-    assert_eq!(*ids.last().unwrap(), 1431);
-    for (expected, actual) in (0_u16..=1431).zip(ids.iter().copied()) {
-        assert_eq!(expected, actual, "ids must be contiguous 0..=1431");
+    assert_eq!(*ids.last().unwrap(), 1504);
+    for (expected, actual) in (0_u16..=1504).zip(ids.iter().copied()) {
+        assert_eq!(expected, actual, "ids must be contiguous 0..=1504");
     }
 
     // Unassigned fall-through set.

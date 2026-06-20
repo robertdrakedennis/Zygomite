@@ -84,10 +84,15 @@ struct RegistryDoc {
 // ---------------------------------------------------------------------------
 
 /// Prefix → class table, applied to the registry `name`, first match wins.
-/// Mirrors spec §3.3 exactly (order is significant).
+/// Mirrors spec §3.3 (order is significant), plus the `ui_` → IfOps rule added for
+/// the Tier 1 dynamic-create id helpers (dynamic-ui-design-A.md §2.1).
 const CATEGORY_RULES: &[(&[&str], &str)] = &[
     (&["if_"], "IfOps"),
     (&["cc_"], "CcOps"),
+    // `ui_*` (Tier 1 dynamic-create id helpers ui_getdynid / ui_getcategory) are
+    // filed with the interface ops — they sit alongside if_getnextsubid and share
+    // the same dynamic-slot helpers in ScriptRunner (dynamic-ui-design-A.md §2.1).
+    (&["ui_"], "IfOps"),
     (&["detail"], "DetailOps"),
     (&["cam", "viewport_"], "CamOps"),
     (&["worldmap_"], "WorldMapOps"),

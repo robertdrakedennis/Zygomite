@@ -39195,6 +39195,1661 @@
       },
       "stack": null,
       "aliases": []
+    },
+    {
+      "name": "cc_createchild",
+      "id_910": 1432,
+      "id_947": 1446,
+      "id_948": 2160,
+      "id_948_name": "cc_createchild",
+      "enum_field": "field6572",
+      "enum_order": 1432,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_createchild",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 3,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 0,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "if_createchild",
+      "id_910": 1433,
+      "id_947": 691,
+      "id_948": 2145,
+      "id_948_name": "if_createchild",
+      "enum_field": "field6573",
+      "enum_order": 1433,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_createchild",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 4,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 0,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "if_createnested",
+      "id_910": 1434,
+      "id_947": 526,
+      "id_948": 1518,
+      "id_948_name": "if_createnested",
+      "enum_field": "field6574",
+      "enum_order": 1434,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_createnested",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 6,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 1,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "ui_getdynid",
+      "id_910": 1435,
+      "id_947": 403,
+      "id_948": 1813,
+      "id_948_name": "ui_getdynid",
+      "enum_field": "field6575",
+      "enum_order": 1435,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "ui_getdynid",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 1,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 1,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "ui_getcategory",
+      "id_910": 1436,
+      "id_947": 1510,
+      "id_948": 1704,
+      "id_948_name": "ui_getcategory",
+      "enum_field": "field6576",
+      "enum_order": 1436,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "ui_getcategory",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 1,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 1,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "if_getnextcategorysubid",
+      "id_910": 1437,
+      "id_947": 1167,
+      "id_948": 2172,
+      "id_948_name": "if_getnextcategorysubid",
+      "enum_field": "field6577",
+      "enum_order": 1437,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_getnextcategorysubid",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_findbycategory",
+      "id_910": 1438,
+      "id_947": 962,
+      "id_948": 1963,
+      "id_948_name": "cc_findbycategory",
+      "enum_field": "field6578",
+      "enum_order": 1438,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_findbycategory",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 3,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 1,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "cc_deleteallnested",
+      "id_910": 1439,
+      "id_947": 1610,
+      "id_948": 553,
+      "id_948_name": "cc_deleteallnested",
+      "enum_field": "field6579",
+      "enum_order": 1439,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_deleteallnested",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_deleteallnested",
+      "id_910": 1440,
+      "id_947": 595,
+      "id_948": 1640,
+      "id_948_name": "if_deleteallnested",
+      "enum_field": "field6580",
+      "enum_order": 1440,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_deleteallnested",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": {
+        "int_pops": 3,
+        "obj_pops": 0,
+        "long_pops": 0,
+        "int_pushes": 1,
+        "obj_pushes": 0,
+        "long_pushes": 0
+      },
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setenabled",
+      "id_910": 1441,
+      "id_947": 1431,
+      "id_948": 626,
+      "id_948_name": "cc_list_setenabled",
+      "enum_field": "field6581",
+      "enum_order": 1441,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setenabled",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setvisible",
+      "id_910": 1442,
+      "id_947": 502,
+      "id_948": 993,
+      "id_948_name": "cc_list_setvisible",
+      "enum_field": "field6582",
+      "enum_order": 1442,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setvisible",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getenabled",
+      "id_910": 1443,
+      "id_947": 404,
+      "id_948": 1007,
+      "id_948_name": "cc_list_getenabled",
+      "enum_field": "field6583",
+      "enum_order": 1443,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getenabled",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getvisible",
+      "id_910": 1444,
+      "id_947": 116,
+      "id_948": 1819,
+      "id_948_name": "cc_list_getvisible",
+      "enum_field": "field6584",
+      "enum_order": 1444,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getvisible",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setselectionlimit",
+      "id_910": 1445,
+      "id_947": 1423,
+      "id_948": 2207,
+      "id_948_name": "cc_list_setselectionlimit",
+      "enum_field": "field6585",
+      "enum_order": 1445,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setselectionlimit",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getselectionlimit",
+      "id_910": 1446,
+      "id_947": 1777,
+      "id_948": 819,
+      "id_948_name": "cc_list_getselectionlimit",
+      "enum_field": "field6586",
+      "enum_order": 1446,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getselectionlimit",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getnumselected",
+      "id_910": 1447,
+      "id_947": 1547,
+      "id_948": 1660,
+      "id_948_name": "cc_list_getnumselected",
+      "enum_field": "field6587",
+      "enum_order": 1447,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getnumselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getselected",
+      "id_910": 1448,
+      "id_947": 1548,
+      "id_948": 554,
+      "id_948_name": "cc_list_getselected",
+      "enum_field": "field6588",
+      "enum_order": 1448,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setisselected",
+      "id_910": 1449,
+      "id_947": 1552,
+      "id_948": 1975,
+      "id_948_name": "cc_list_setisselected",
+      "enum_field": "field6589",
+      "enum_order": 1449,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setisselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_isselected",
+      "id_910": 1450,
+      "id_947": 410,
+      "id_948": 1190,
+      "id_948_name": "cc_list_isselected",
+      "enum_field": "field6590",
+      "enum_order": 1450,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_isselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_clearselection",
+      "id_910": 1451,
+      "id_947": 2081,
+      "id_948": 52,
+      "id_948_name": "cc_list_clearselection",
+      "enum_field": "field6591",
+      "enum_order": 1451,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_clearselection",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_exists",
+      "id_910": 1452,
+      "id_947": 815,
+      "id_948": 32,
+      "id_948_name": "cc_list_exists",
+      "enum_field": "field6592",
+      "enum_order": 1452,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_exists",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_clear",
+      "id_910": 1453,
+      "id_947": 935,
+      "id_948": 683,
+      "id_948_name": "cc_list_clear",
+      "enum_field": "field6593",
+      "enum_order": 1453,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_clear",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_addentry",
+      "id_910": 1454,
+      "id_947": 2008,
+      "id_948": 836,
+      "id_948_name": "cc_list_addentry",
+      "enum_field": "field6594",
+      "enum_order": 1454,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_addentry",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setentries",
+      "id_910": 1455,
+      "id_947": 280,
+      "id_948": 1739,
+      "id_948_name": "cc_list_setentries",
+      "enum_field": "field6595",
+      "enum_order": 1455,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setentries",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_isdropdown",
+      "id_910": 1456,
+      "id_947": 1971,
+      "id_948": 1533,
+      "id_948_name": "cc_list_isdropdown",
+      "enum_field": "field6596",
+      "enum_order": 1456,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_isdropdown",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setdropdownnumentries",
+      "id_910": 1457,
+      "id_947": 1956,
+      "id_948": 377,
+      "id_948_name": "cc_list_setdropdownnumentries",
+      "enum_field": "field6597",
+      "enum_order": 1457,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setdropdownnumentries",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getdropdownnumentries",
+      "id_910": 1458,
+      "id_947": 1023,
+      "id_948": 971,
+      "id_948_name": "cc_list_getdropdownnumentries",
+      "enum_field": "field6598",
+      "enum_order": 1458,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getdropdownnumentries",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setinteractioncolours",
+      "id_910": 1459,
+      "id_947": 1805,
+      "id_948": 264,
+      "id_948_name": "cc_list_setinteractioncolours",
+      "enum_field": "field6599",
+      "enum_order": 1459,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setinteractioncolours",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getinteractioncolours",
+      "id_910": 1460,
+      "id_947": 1122,
+      "id_948": 161,
+      "id_948_name": "cc_list_getinteractioncolours",
+      "enum_field": "field6600",
+      "enum_order": 1460,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getinteractioncolours",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setentryicon",
+      "id_910": 1461,
+      "id_947": 1178,
+      "id_948": 744,
+      "id_948_name": "cc_list_setentryicon",
+      "enum_field": "field6601",
+      "enum_order": 1461,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setentryicon",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setentryicons",
+      "id_910": 1462,
+      "id_947": 2022,
+      "id_948": 950,
+      "id_948_name": "cc_list_setentryicons",
+      "enum_field": "field6602",
+      "enum_order": 1462,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setentryicons",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getentryheight",
+      "id_910": 1463,
+      "id_947": 1882,
+      "id_948": 1634,
+      "id_948_name": "cc_list_getentryheight",
+      "enum_field": "field6603",
+      "enum_order": 1463,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getentryheight",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setentryheight",
+      "id_910": 1464,
+      "id_947": 400,
+      "id_948": 216,
+      "id_948_name": "cc_list_setentryheight",
+      "enum_field": "field6604",
+      "enum_order": 1464,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setentryheight",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setdropdownbuttonparams",
+      "id_910": 1465,
+      "id_947": 1094,
+      "id_948": 504,
+      "id_948_name": "cc_list_setdropdownbuttonparams",
+      "enum_field": "field6605",
+      "enum_order": 1465,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setdropdownbuttonparams",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getdropdownbuttonparams",
+      "id_910": 1466,
+      "id_947": 1483,
+      "id_948": 1842,
+      "id_948_name": "cc_list_getdropdownbuttonparams",
+      "enum_field": "field6606",
+      "enum_order": 1466,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getdropdownbuttonparams",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_setentryiconscale",
+      "id_910": 1467,
+      "id_947": 579,
+      "id_948": 1311,
+      "id_948_name": "cc_list_setentryiconscale",
+      "enum_field": "field6607",
+      "enum_order": 1467,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_setentryiconscale",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_list_getentryiconscale",
+      "id_910": 1468,
+      "id_947": 1874,
+      "id_948": 1535,
+      "id_948_name": "cc_list_getentryiconscale",
+      "enum_field": "field6608",
+      "enum_order": 1468,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_list_getentryiconscale",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setenabled",
+      "id_910": 1469,
+      "id_947": 2226,
+      "id_948": 2210,
+      "id_948_name": "if_list_setenabled",
+      "enum_field": "field6609",
+      "enum_order": 1469,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setenabled",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setvisible",
+      "id_910": 1470,
+      "id_947": 1276,
+      "id_948": 640,
+      "id_948_name": "if_list_setvisible",
+      "enum_field": "field6610",
+      "enum_order": 1470,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setvisible",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getenabled",
+      "id_910": 1471,
+      "id_947": 694,
+      "id_948": 30,
+      "id_948_name": "if_list_getenabled",
+      "enum_field": "field6611",
+      "enum_order": 1471,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getenabled",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getvisible",
+      "id_910": 1472,
+      "id_947": 736,
+      "id_948": 597,
+      "id_948_name": "if_list_getvisible",
+      "enum_field": "field6612",
+      "enum_order": 1472,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getvisible",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setselectionlimit",
+      "id_910": 1473,
+      "id_947": 1016,
+      "id_948": 324,
+      "id_948_name": "if_list_setselectionlimit",
+      "enum_field": "field6613",
+      "enum_order": 1473,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setselectionlimit",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getselectionlimit",
+      "id_910": 1474,
+      "id_947": 1053,
+      "id_948": 12,
+      "id_948_name": "if_list_getselectionlimit",
+      "enum_field": "field6614",
+      "enum_order": 1474,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getselectionlimit",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getnumselected",
+      "id_910": 1475,
+      "id_947": 201,
+      "id_948": 757,
+      "id_948_name": "if_list_getnumselected",
+      "enum_field": "field6615",
+      "enum_order": 1475,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getnumselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getselected",
+      "id_910": 1476,
+      "id_947": 125,
+      "id_948": 2176,
+      "id_948_name": "if_list_getselected",
+      "enum_field": "field6616",
+      "enum_order": 1476,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setisselected",
+      "id_910": 1477,
+      "id_947": 2136,
+      "id_948": 692,
+      "id_948_name": "if_list_setisselected",
+      "enum_field": "field6617",
+      "enum_order": 1477,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setisselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_isselected",
+      "id_910": 1478,
+      "id_947": 468,
+      "id_948": 1679,
+      "id_948_name": "if_list_isselected",
+      "enum_field": "field6618",
+      "enum_order": 1478,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_isselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_clearselection",
+      "id_910": 1479,
+      "id_947": 679,
+      "id_948": 890,
+      "id_948_name": "if_list_clearselection",
+      "enum_field": "field6619",
+      "enum_order": 1479,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_clearselection",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_exists",
+      "id_910": 1480,
+      "id_947": 367,
+      "id_948": 831,
+      "id_948_name": "if_list_exists",
+      "enum_field": "field6620",
+      "enum_order": 1480,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_exists",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_clear",
+      "id_910": 1481,
+      "id_947": 4,
+      "id_948": 2091,
+      "id_948_name": "if_list_clear",
+      "enum_field": "field6621",
+      "enum_order": 1481,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_clear",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_addentry",
+      "id_910": 1482,
+      "id_947": 1032,
+      "id_948": 183,
+      "id_948_name": "if_list_addentry",
+      "enum_field": "field6622",
+      "enum_order": 1482,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_addentry",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setentries",
+      "id_910": 1483,
+      "id_947": 2116,
+      "id_948": 678,
+      "id_948_name": "if_list_setentries",
+      "enum_field": "field6623",
+      "enum_order": 1483,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setentries",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_isdropdown",
+      "id_910": 1484,
+      "id_947": 909,
+      "id_948": 937,
+      "id_948_name": "if_list_isdropdown",
+      "enum_field": "field6624",
+      "enum_order": 1484,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_isdropdown",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setdropdownnumentries",
+      "id_910": 1485,
+      "id_947": 571,
+      "id_948": 1687,
+      "id_948_name": "if_list_setdropdownnumentries",
+      "enum_field": "field6625",
+      "enum_order": 1485,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setdropdownnumentries",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getdropdownnumentries",
+      "id_910": 1486,
+      "id_947": 1966,
+      "id_948": 961,
+      "id_948_name": "if_list_getdropdownnumentries",
+      "enum_field": "field6626",
+      "enum_order": 1486,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getdropdownnumentries",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setinteractioncolours",
+      "id_910": 1487,
+      "id_947": 704,
+      "id_948": 1710,
+      "id_948_name": "if_list_setinteractioncolours",
+      "enum_field": "field6627",
+      "enum_order": 1487,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setinteractioncolours",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getinteractioncolours",
+      "id_910": 1488,
+      "id_947": 2090,
+      "id_948": 227,
+      "id_948_name": "if_list_getinteractioncolours",
+      "enum_field": "field6628",
+      "enum_order": 1488,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getinteractioncolours",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setentryicon",
+      "id_910": 1489,
+      "id_947": 1143,
+      "id_948": 1365,
+      "id_948_name": "if_list_setentryicon",
+      "enum_field": "field6629",
+      "enum_order": 1489,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setentryicon",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setentryicons",
+      "id_910": 1490,
+      "id_947": 1908,
+      "id_948": 1118,
+      "id_948_name": "if_list_setentryicons",
+      "enum_field": "field6630",
+      "enum_order": 1490,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setentryicons",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getentryheight",
+      "id_910": 1491,
+      "id_947": 360,
+      "id_948": 1424,
+      "id_948_name": "if_list_getentryheight",
+      "enum_field": "field6631",
+      "enum_order": 1491,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getentryheight",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setentryheight",
+      "id_910": 1492,
+      "id_947": 2004,
+      "id_948": 2126,
+      "id_948_name": "if_list_setentryheight",
+      "enum_field": "field6632",
+      "enum_order": 1492,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setentryheight",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setdropdownbuttonparams",
+      "id_910": 1493,
+      "id_947": 514,
+      "id_948": 210,
+      "id_948_name": "if_list_setdropdownbuttonparams",
+      "enum_field": "field6633",
+      "enum_order": 1493,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setdropdownbuttonparams",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getdropdownbuttonparams",
+      "id_910": 1494,
+      "id_947": 454,
+      "id_948": 1831,
+      "id_948_name": "if_list_getdropdownbuttonparams",
+      "enum_field": "field6634",
+      "enum_order": 1494,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getdropdownbuttonparams",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_setentryiconscale",
+      "id_910": 1495,
+      "id_947": 841,
+      "id_948": 1794,
+      "id_948_name": "if_list_setentryiconscale",
+      "enum_field": "field6635",
+      "enum_order": 1495,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_setentryiconscale",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_list_getentryiconscale",
+      "id_910": 1496,
+      "id_947": 1951,
+      "id_948": 1893,
+      "id_948_name": "if_list_getentryiconscale",
+      "enum_field": "field6636",
+      "enum_order": 1496,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_list_getentryiconscale",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_setondropdownselect",
+      "id_910": 1497,
+      "id_947": 2216,
+      "id_948": 1493,
+      "id_948_name": "cc_setondropdownselect",
+      "enum_field": "field6637",
+      "enum_order": 1497,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_setondropdownselect",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_setondropdownselect",
+      "id_910": 1498,
+      "id_947": 337,
+      "id_948": 1583,
+      "id_948_name": "if_setondropdownselect",
+      "enum_field": "field6638",
+      "enum_order": 1498,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_setondropdownselect",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_setstylesheet",
+      "id_910": 1499,
+      "id_947": 1710,
+      "id_948": 1519,
+      "id_948_name": "cc_setstylesheet",
+      "enum_field": "field6639",
+      "enum_order": 1499,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_setstylesheet",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_setstylesheet",
+      "id_910": 1500,
+      "id_947": 1006,
+      "id_948": 441,
+      "id_948_name": "if_setstylesheet",
+      "enum_field": "field6640",
+      "enum_order": 1500,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_setstylesheet",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_radiogroup_addoption",
+      "id_910": 1501,
+      "id_947": 2205,
+      "id_948": 2084,
+      "id_948_name": "cc_radiogroup_addoption",
+      "enum_field": "field6641",
+      "enum_order": 1501,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_radiogroup_addoption",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_radiogroup_addoption",
+      "id_910": 1502,
+      "id_947": 1106,
+      "id_948": 415,
+      "id_948_name": "if_radiogroup_addoption",
+      "enum_field": "field6642",
+      "enum_order": 1502,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_radiogroup_addoption",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "cc_radiogroup_setoptionselected",
+      "id_910": 1503,
+      "id_947": 2134,
+      "id_948": 63,
+      "id_948_name": "cc_radiogroup_setoptionselected",
+      "enum_field": "field6643",
+      "enum_order": 1503,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "CcOps",
+        "method": "cc_radiogroup_setoptionselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
+    },
+    {
+      "name": "if_radiogroup_setoptionselected",
+      "id_910": 1504,
+      "id_947": 1291,
+      "id_948": 1022,
+      "id_948_name": "if_radiogroup_setoptionselected",
+      "enum_field": "field6644",
+      "enum_order": 1504,
+      "obf": null,
+      "large_operand": false,
+      "ctor_explicit_operand": false,
+      "dispatch": {
+        "kind": "call",
+        "class": "IfOps",
+        "method": "if_radiogroup_setoptionselected",
+        "args": [
+          "$state"
+        ]
+      },
+      "stack": null,
+      "aliases": []
     }
   ]
 }

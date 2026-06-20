@@ -106,11 +106,13 @@ can_run_java_client 0 0 0 1 0 0
 cc_addpinchflags 1 0 0 0 0 0
 cc_addswipeflags 1 0 0 0 0 0
 cc_create 3 0 0 0 0 0
+cc_createchild 3 0 0 0 0 0
 cc_deleteall 1 0 0 0 0 0
 cc_delpinchflags 1 0 0 0 0 0
 cc_delswipeflags 1 0 0 0 0 0
 cc_dragpickup 2 0 0 0 0 0
 cc_find 2 0 0 1 0 0
+cc_findbycategory 3 0 0 1 0 0
 cc_get2dangle 0 0 0 1 0 0
 cc_getcolour 0 0 0 1 0 0
 cc_getfontgraphic 0 0 0 1 0 0
@@ -506,6 +508,8 @@ if_callonresize 1 0 0 0 0 0
 if_clearops 1 0 0 0 0 0
 if_clearscripthooks 1 0 0 0 0 0
 if_closesubclient 1 0 0 0 0 0
+if_createchild 4 0 0 0 0 0
+if_createnested 6 0 0 1 0 0
 if_debug_button1 2 0 0 0 0 0
 if_debug_button10 2 0 0 0 0 0
 if_debug_button2 2 0 0 0 0 0
@@ -522,6 +526,7 @@ if_debug_getname 1 0 0 0 3 0
 if_debug_getopenifcount 0 0 0 1 0 0
 if_debug_getservertriggers 1 0 0 2 0 0
 if_debug_target 2 0 0 0 0 0
+if_deleteallnested 3 0 0 1 0 0
 if_delpinchflags 2 0 0 0 0 0
 if_delswipeflags 2 0 0 0 0 0
 if_discardGestureHook 1 0 0 0 0 0
@@ -626,6 +631,7 @@ if_setondialogabort 1 0 0 0 0 0
 if_setondrag 1 0 0 0 0 0
 if_setondragcomplete 1 0 0 0 0 0
 if_setondragcomplete_alias 1 0 0 0 0 0
+if_setondropdownselect 1 0 0 0 0 0
 if_setonfriendtransmit 1 0 0 0 0 0
 if_setongamepadaxis 1 0 0 0 0 0
 if_setongamepadbutton 1 0 0 0 0 0
@@ -685,6 +691,7 @@ if_setretex 1 0 0 0 0 0
 if_setscrollpos 1 0 0 0 0 0
 if_setscrollsize 1 0 0 0 0 0
 if_setsize 1 0 0 0 0 0
+if_setstylesheet 1 0 0 0 0 0
 if_setsubtractinsets 2 0 0 0 0 0
 if_setswipedeadtime 2 0 0 0 0 0
 if_setswipedeadzone 2 0 0 0 0 0
@@ -1016,6 +1023,8 @@ text_switch 1 2 0 0 2 0
 togglebit 2 0 0 1 0 0
 tostring 1 0 0 0 1 0
 tostring_localised 2 0 0 0 1 0
+ui_getcategory 1 0 0 1 0 0
+ui_getdynid 1 0 0 1 0 0
 urlencode 0 1 0 0 1 0
 userdetail_dob 0 0 0 1 0 0
 userdetail_lobby_ccexpiry 0 0 0 1 0 0
