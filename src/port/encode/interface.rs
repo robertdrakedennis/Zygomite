@@ -2,13 +2,14 @@
 //! representability (plan §4.2 / §9 step 5).
 //!
 //! The encoder is *correct-by-construction*: a component whose [`ComponentKind`]
-//! the target cannot represent (a composite widget that survived lowering on a
-//! target without the `cc_list` family) is a hard encode-time error, not a runtime
-//! crash. After the [`crate::port::lower::interface::list_to_server_driven`] pass
-//! every component is a primitive kind with a [`Body::Raw`] body, so the encoder
-//! emits each as `write_header(version 9, type) · body · tail` — the exact byte
-//! sequence [`crate::interface::transcode::transcode_component`] produces, which is
-//! how the byte-exact oracle (`1224-910.dat`) holds.
+//! the target cannot represent (the Panel widget that survived lowering on a target
+//! without a type-11 decoder) is a hard encode-time error, not a runtime crash.
+//! After the [`crate::port::lower::interface::list_to_server_driven`] pass every
+//! component is either a primitive / downcoded kind ([`Body::Raw`]) or a KEPT
+//! static composite carrying its donor body verbatim ([`Body::Composite`]); the
+//! encoder emits each as `write_header(version 9, type) · body · tail` — the exact
+//! byte sequence [`crate::interface::transcode::transcode_component`] produces,
+//! which is how the byte-exact oracle (`1224-910.dat`) holds.
 //!
 //! Every emitted component is re-decoded through the faithful 910 mirror
 //! ([`crate::interface::decode910`]) — the in-process replacement for "run the
@@ -53,15 +54,15 @@ pub fn encode_component(component: &Component, target: &BuildDescriptor) -> Resu
         );
     }
 
-    // After lowering, every component carries a Body::Raw (a primitive body). A
-    // Body::Composite that reaches here means the lowering pass was not run.
+    // The body bytes to emit. A primitive (or downcoded) component carries a
+    // `Body::Raw`; a KEPT composite (Button/Check/Input/Grid/List/CrmView on a
+    // target with the `cc_list` family) carries its donor body verbatim in
+    // `Body::Composite { raw, .. }` and is emitted unchanged (native carry —
+    // `header(v9) · donor body · tail`). The `keepable` gate above guarantees only
+    // keepable kinds reach here, so a Panel that was not lowered already errored.
     let body = match &component.body {
         Body::Raw(bytes) => bytes,
-        Body::Composite { .. } => bail!(
-            "component kind {:?} still carries a composite body at encode — run \
-             lower::list_to_server_driven first",
-            component.kind
-        ),
+        Body::Composite { raw, .. } => raw,
     };
 
     let mut w = ByteWriter::with_capacity(

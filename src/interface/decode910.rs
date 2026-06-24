@@ -3,10 +3,12 @@
 //! for the 948 → 910 component transcoder.
 //!
 //! The 910 decoder is a LINEAR, `version`-byte-led decoder whose field set is
-//! gated up to a maximum handled version of **9**. A 948 component carries a
-//! newer wire version (11) with appended fields; feeding those raw bytes to this
-//! mirror reproduces the live crash the client hits — the stream misaligns and
-//! the trailing op-name section reads a bogus index, an
+//! gated up to a maximum handled version of **9**. It implements per-`type` bodies
+//! for the primitives {0,3,4,5,6,9} and — since 2026-06-24 — the static composite
+//! family {10 button, 12 check, 13 input, 15 grid, 16 list, 26 crmview}, which are
+//! carried natively. Only the **panel** (type 11) has no body here; feeding a raw
+//! panel body to this mirror reproduces the live crash the client hits — the stream
+//! misaligns and the trailing op-name section reads a bogus index, an
 //! `ArrayIndexOutOfBoundsException` at `Component.decode:973`. Here that surfaces
 //! as [`Decode910Error::OpnameIndexOutOfBounds`] (or an out-of-bounds packet
 //! read), never a panic.
@@ -153,6 +155,13 @@ pub fn decode_component_910(bytes: &[u8]) -> std::result::Result<Decoded910, Dec
     let _flag_byte = eof(p.g1())?;
 
     // ── type bodies (Component.decode:825-921) ──
+    // Primitives {0,3,4,5,6,9} plus the static composite family the 910 client
+    // gained decoders for (2026-06-24): {10 button, 12 check, 13 input, 15 grid,
+    // 16 list, 26 crmview}. Each composite arm mirrors
+    // `super::transcode::segment`'s field walk for that type exactly (the body is
+    // the donor body carried verbatim, so the walks must agree to the byte). Only
+    // type 11 (panel) has no 910 body and falls through to `_ => {}` — it is never
+    // emitted natively (the lowering downcodes it to a primitive first).
     match type_id {
         0 => decode_layer_910(&mut p, version)?,
         5 => decode_graphic_910(&mut p, version, &mut out)?,
@@ -160,6 +169,12 @@ pub fn decode_component_910(bytes: &[u8]) -> std::result::Result<Decoded910, Dec
         4 => decode_text_910(&mut p, version, &mut out)?,
         3 => decode_rect_910(&mut p)?,
         9 => decode_line_910(&mut p)?,
+        10 => decode_button_910(&mut p, version, &mut out)?,
+        12 => decode_check_910(&mut p, version, &mut out)?,
+        13 => decode_input_910(&mut p, version, &mut out)?,
+        15 => decode_grid_910(&mut p)?,
+        16 => decode_list_910(&mut p, version, &mut out)?,
+        26 => decode_crmview_910(&mut p)?,
         _ => {}
     }
 
@@ -418,6 +433,232 @@ fn decode_line_910(p: &mut Packet<'_>) -> std::result::Result<(), Decode910Error
     let _linewid = eof(p.g1())?;
     let _colour = eof(p.g4s())?;
     let _linedirection = eof(p.g1())?;
+    Ok(())
+}
+
+// ── static composite-widget bodies (native carry) ────────────────────────────
+//
+// The 910 client gained decoders for these (2026-06-24). Each mirrors the
+// matching arm of `super::transcode::segment` field-for-field. The donor body is
+// carried VERBATIM and the donor's build (947) and 910 agree on every field width
+// here: the only build-gated reads in the shared sub-parts (the sprite-part
+// `colour` at `build >= 537`, the text-part `trans` at `build >= 582`, and the
+// text-part font, which is `gsmart2or4null` for any `build >= 681`) are identical
+// for builds 947 and 910, so those gates collapse to "present". The version-gated
+// reads use the same `version >= N` predicates as `segment` (the carried body is
+// written at version 9, so `>= 9/7/6/3/2/0` all hold — exactly as they did at the
+// donor's version 11, since no field is gated in the `(9, 11]` range).
+
+/// A sprite/graphic sub-part — mirror of `segment::skip_sprite_part`
+/// (graphic g4s, angle g2, flags g1, trans g1, outline g1, shadow g4s, vflip g1,
+/// hflip g1, colour g4s [build>=537], clickmask g1 [v>=3], 4× g1 [v>=6]). Captures
+/// the graphic id into `out.graphics` to match the primitive graphic arm.
+fn decode_sprite_part_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    let graphic = eof(p.g4s())?;
+    if graphic != -1 {
+        out.graphics.push(graphic);
+    }
+    let _angle = eof(p.g2())?;
+    let _flags = eof(p.g1())?;
+    let _trans = eof(p.g1())?;
+    let _outline = eof(p.g1())?;
+    let _shadow = eof(p.g4s())?;
+    let _vflip = eof(p.g1())?;
+    let _hflip = eof(p.g1())?;
+    let _colour = eof(p.g4s())?; // build >= 537 (947 and 910 both)
+    if version >= 3 {
+        let _clickmask = eof(p.g1())?;
+    }
+    if version >= 6 {
+        for _ in 0..4 {
+            let _ = eof(p.g1())?;
+        }
+    }
+    Ok(())
+}
+
+/// A text sub-part embedded in a composite widget — mirror of
+/// `segment::read_text_part` (font gsmart2or4null, fontmono g1 [v>=2], text jstr,
+/// lineheight g1, alignh g1, alignv g1, shadow g1, colour g4s, trans g1 [build>=582],
+/// maxlines g1 [v>=0]). Captures the font id + text into `out` like the type-4 arm.
+fn decode_text_part_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    let font = eof(p.gsmart2or4null())?; // gsmart2or4null for build >= 681 (947 and 910)
+    if font != -1 {
+        out.fonts.push(font);
+    }
+    if version >= 2 {
+        let _fontmono = eof(p.g1())?;
+    }
+    let text = eof(p.gjstr())?;
+    if !text.is_empty() {
+        out.text = text;
+    }
+    let _line_height = eof(p.g1())?;
+    let _align_h = eof(p.g1())?;
+    let _align_v = eof(p.g1())?;
+    let _shadow = eof(p.g1())?;
+    let _colour = eof(p.g4s())?;
+    let _trans = eof(p.g1())?; // build >= 582 (947 and 910 both)
+    if version >= 0 {
+        let _maxlines = eof(p.g1())?;
+    }
+    Ok(())
+}
+
+/// A scrollbar sub-part — mirror of `segment::skip_scrollbar_part` (4× g1, then
+/// three sprite sub-parts).
+fn decode_scrollbar_part_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    for _ in 0..4 {
+        let _ = eof(p.g1())?;
+    }
+    decode_sprite_part_910(p, version, out)?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_sprite_part_910(p, version, out)?;
+    Ok(())
+}
+
+/// type 10 button — mirror of `segment` arm 10: 5× g1 (enabled, cantoggle,
+/// unknown1, setlinkobj1, setlinkobj2), 4× g1 (textarea), trans g1, colour g4s,
+/// sprite-part, text-part.
+fn decode_button_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    for _ in 0..5 {
+        let _ = eof(p.g1())?;
+    }
+    for _ in 0..4 {
+        let _ = eof(p.g1())?;
+    }
+    let _trans = eof(p.g1())?;
+    let _colour = eof(p.g4s())?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_text_part_910(p, version, out)?;
+    Ok(())
+}
+
+/// type 12 check — mirror of `segment` arm 12: 5× g1 (enabled, checked, alignment,
+/// buttonsize, trans), colour g4s, sprite-part, text-part.
+fn decode_check_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    for _ in 0..5 {
+        let _ = eof(p.g1())?;
+    }
+    let _colour = eof(p.g4s())?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_text_part_910(p, version, out)?;
+    Ok(())
+}
+
+/// type 13 input — mirror of `segment` arm 13: g1, g1, g1, g2, 4× g1 [v>=9],
+/// g1 [v>=7], g1, g4s, sprite-part, text-part, scrollbar-part.
+fn decode_input_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g2())?;
+    if version >= 9 {
+        for _ in 0..4 {
+            let _ = eof(p.g1())?;
+        }
+    }
+    if version >= 7 {
+        let _ = eof(p.g1())?;
+    }
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g4s())?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_text_part_910(p, version, out)?;
+    decode_scrollbar_part_910(p, version, out)?;
+    Ok(())
+}
+
+/// type 15 grid — mirror of `segment` arm 15: g2, g2, g1, g2, g2, g1.
+fn decode_grid_910(p: &mut Packet<'_>) -> std::result::Result<(), Decode910Error> {
+    let _ = eof(p.g2())?;
+    let _ = eof(p.g2())?;
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g2())?;
+    let _ = eof(p.g2())?;
+    let _ = eof(p.g1())?;
+    Ok(())
+}
+
+/// type 16 list — mirror of `segment` arm 16: g1, g1, g1, g1, g1 [v>=9], g1, g1,
+/// (g2)×gjstr, (g2)×g4s, (g2)×g2, 8× g1 [v>=9], g4s, sprite×3, text-part,
+/// scrollbar-part.
+fn decode_list_910(
+    p: &mut Packet<'_>,
+    version: i32,
+    out: &mut Decoded910,
+) -> std::result::Result<(), Decode910Error> {
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g1())?;
+    if version >= 9 {
+        let _ = eof(p.g1())?;
+    }
+    let _ = eof(p.g1())?;
+    let _ = eof(p.g1())?;
+    for _ in 0..eof(p.g2())? {
+        let _ = eof(p.gjstr())?;
+    }
+    for _ in 0..eof(p.g2())? {
+        let _ = eof(p.g4s())?;
+    }
+    for _ in 0..eof(p.g2())? {
+        let _ = eof(p.g2())?;
+    }
+    if version >= 9 {
+        for _ in 0..8 {
+            let _ = eof(p.g1())?;
+        }
+    }
+    let _ = eof(p.g4s())?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_sprite_part_910(p, version, out)?;
+    decode_text_part_910(p, version, out)?;
+    decode_scrollbar_part_910(p, version, out)?;
+    Ok(())
+}
+
+/// type 26 crmview — mirror of `segment` arm 26: g1, (g2)×g2, gjstr, g1,
+/// (g2)×gjstr, (g2)×g4s.
+fn decode_crmview_910(p: &mut Packet<'_>) -> std::result::Result<(), Decode910Error> {
+    let _ = eof(p.g1())?;
+    for _ in 0..eof(p.g2())? {
+        let _ = eof(p.g2())?;
+    }
+    let _ = eof(p.gjstr())?;
+    let _ = eof(p.g1())?;
+    for _ in 0..eof(p.g2())? {
+        let _ = eof(p.gjstr())?;
+    }
+    for _ in 0..eof(p.g2())? {
+        let _ = eof(p.g4s())?;
+    }
     Ok(())
 }
 

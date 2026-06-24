@@ -3,13 +3,17 @@
 //! reproduce the committed transcoded interface `.dat` BYTE-FOR-BYTE — the
 //! regression oracle that gates routing `interface transcode` through the IR path.
 //!
-//! Oracle (NEVER edit — committed regression artifacts the layer reproduces):
+//! Oracle (regenerate via `interface port`, never hand-edit — committed regression
+//! artifacts the layer reproduces):
 //!   * `server/cache-patches/ritual-pedestal-948/interfaces/1224-910.dat` — the
 //!     948 donor "Ritual selection" group (50 components: 47 primitive + 2 buttons
-//!     + 1 check) TRANSCODED to the 910 component wire format. sha-pinned in
-//!     `CacheOverlay.ts` (`3ce4c90b…`); the IR encode must reproduce its exact
-//!     bytes (gzip container included — this `.dat` was produced by the crate's
-//!     flate2 path, which is deterministic, unlike the Node-zlib config `.dat`s).
+//!     + 1 check) ported to the 910 component wire format. As of 2026-06-24 the 910
+//!     client decodes the static composite family, so the 2 buttons + 1 check are
+//!     carried NATIVELY (verbatim donor body) instead of downcoded — the group is
+//!     now an all-kept no-op-equivalent. sha-pinned in `CacheOverlay.test.ts`
+//!     (`d568934d…`); the IR encode must reproduce its exact bytes (gzip container
+//!     included — this `.dat` was produced by the crate's flate2 path, which is
+//!     deterministic, unlike the Node-zlib config `.dat`s).
 //!   * `1224.dat` — the donor INPUT the port reads.
 //!   * `relic-system-948/interfaces/691.dat` — all-primitive group; the port is a
 //!     no-op-equivalent (every component kept, byte-stable through the 910 mirror).
@@ -80,34 +84,56 @@ fn interface_port_reproduces_committed_1224_910_byte_for_byte() {
     );
 }
 
-/// The port downcodes exactly the unsupported widgets (2 buttons + 1 check), and
-/// the surviving label ("Show Locked" on the check) lands as a text component.
+/// The port now KEEPS the composite widgets natively (the 910 client decodes them):
+/// the 2 buttons + 1 check are carried verbatim as type 10/12, NOTHING is downcoded,
+/// and the check's "Show Locked" label + "Select" op + onload hook survive intact in
+/// the native body + verbatim tail.
 #[test]
-fn port_1224_downcodes_only_widgets() {
+fn port_1224_keeps_composites_native() {
     let donor = files(INTERFACE_1224_DONOR);
     let ported =
         port_interface_group(1224, &donor, BUILD, &target_910(), 9).expect("port interface 1224");
     assert_eq!(ported.component_count, 50, "1224 has 50 components");
 
-    let mut from_types: Vec<u8> = ported
+    // Nothing is downcoded — the static composite family is kept natively on 910.
+    let rewritten: Vec<u8> = ported
         .rewritten()
         .into_iter()
         .filter_map(|(_, d)| downcode_from(d).map(ComponentKind::type_id))
         .collect();
-    from_types.sort_unstable();
-    assert_eq!(
-        from_types,
-        vec![10, 10, 12],
-        "only the 2 buttons + 1 check are rewritten"
+    assert!(
+        rewritten.is_empty(),
+        "no component is downcoded now (buttons + check carried native); got {rewritten:?}"
     );
 
-    // com49 (check → text): the "Show Locked" label survives as a text component.
+    // The 3 composite components are emitted with their ORIGINAL types (2×10, 1×12),
+    // not downcoded to 0/4.
+    let mut composite_types: Vec<u8> = ported
+        .group
+        .components
+        .values()
+        .filter_map(|b| decode_component_910(b).ok())
+        .map(|d| d.type_id)
+        .filter(|t| matches!(t, 10 | 12 | 13 | 15 | 16 | 26))
+        .collect();
+    composite_types.sort_unstable();
+    assert_eq!(
+        composite_types,
+        vec![10, 10, 12],
+        "the 2 buttons (type 10) + 1 check (type 12) are kept as composites"
+    );
+
+    // com49 (the check) stays a type-12 composite; the native text part still carries
+    // "Show Locked", and the op + onload hook survive via the verbatim tail.
     let com49 = decode_component_910(&ported.group.components[&49]).expect("decode com49");
     assert_eq!(
-        com49.type_id, 4,
-        "labelled check downcodes to a text component"
+        com49.type_id, 12,
+        "check is kept as a native type-12 composite"
     );
-    assert_eq!(com49.text, "Show Locked", "the downcoded label survives");
+    assert_eq!(
+        com49.text, "Show Locked",
+        "the native check body still carries the label"
+    );
     assert_eq!(
         com49.ops,
         vec!["Select".to_string()],

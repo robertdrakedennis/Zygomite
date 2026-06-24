@@ -35,8 +35,9 @@ pub enum FindingKind {
     /// modern fonts, …) — reported by `port plan` from the descriptor.
     CapabilityGap,
     /// A component whose [`crate::port::ir::interface::ComponentKind`] the target
-    /// build has no `Component.decode` body for (type 16/list, button, check, …) —
-    /// the interface analogue of `MissingOp` (plan §6).
+    /// build has no `Component.decode` body for — on 910 only the panel (type 11)
+    /// now, since the static composite family {10,12,13,15,16,26} is decoded
+    /// natively. The interface analogue of `MissingOp` (plan §6).
     MissingComponentKind,
     /// A component addressed in the donor's sparse cc-id space onto a target whose
     /// cc-model is dense (plan §6 `CcModelMismatch`). Handled silently when the
@@ -401,6 +402,10 @@ mod tests {
     #[test]
     fn flags_composite_widget_as_missing_component_kind() {
         use crate::port::ir::interface::{Body, Component, ComponentKind, InterfaceIr, TextPart};
+        // The static composite family (Button/Check/Input/Grid/List/CrmView) is now
+        // KEPT natively on 910, so only Panel (no 910 decoder) is still flagged as a
+        // MissingComponentKind. Use a labelled Panel to exercise the text-survives
+        // detail.
         let ir = InterfaceIr {
             group: 1224,
             components: vec![
@@ -413,7 +418,7 @@ mod tests {
                     body: Body::Raw(vec![]),
                     tail: vec![],
                 },
-                // ... and a labelled check (NOT representable on 910).
+                // ... a kept composite check (representable natively on 910) ...
                 Component {
                     version: 11,
                     kind: ComponentKind::Check,
@@ -424,18 +429,34 @@ mod tests {
                             text: "Show Locked".into(),
                             ..TextPart::default()
                         }),
-                        raw_len: 58,
+                        raw: vec![0; 58],
+                    },
+                    tail: vec![],
+                },
+                // ... and a labelled panel (NOT representable on 910).
+                Component {
+                    version: 11,
+                    kind: ComponentKind::Panel,
+                    name_bit: false,
+                    header_tail: vec![],
+                    body: Body::Composite {
+                        text: Some(TextPart {
+                            text: "Show Locked".into(),
+                            ..TextPart::default()
+                        }),
+                        raw: vec![0; 58],
                     },
                     tail: vec![],
                 },
             ],
         };
         let f = represent_interface(&ir, &target_910());
-        // Only the check is flagged; 910 cc_model is sparse so no CcModelMismatch.
+        // Only the panel is flagged (the check is kept); 910 cc_model is sparse so no
+        // CcModelMismatch.
         assert_eq!(f.len(), 1);
         assert_eq!(f[0].kind, FindingKind::MissingComponentKind);
         assert_eq!(f[0].bridge, Bridge::ListToServerDriven);
-        assert_eq!(f[0].instr, Some(1));
+        assert_eq!(f[0].instr, Some(2));
         assert!(f[0].detail.contains("Show Locked"));
     }
 }

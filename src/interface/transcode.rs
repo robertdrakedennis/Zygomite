@@ -1,17 +1,23 @@
 //! 948 → 910 interface-component **wire-version transcoder**.
 //!
-//! # The bug it fixes
-//! The 910 client `Component.decode` is a linear, `version`-led decoder. Its
-//! per-`type` body is only implemented for the primitive component types
+//! # The bug it fixed
+//! The 910 client `Component.decode` is a linear, `version`-led decoder. It
+//! originally implemented a per-`type` body only for the primitive component types
 //! **{0 layer, 3 rectangle, 4 text, 5 graphic, 6 model, 9 line}**. A newer donor
 //! interface (948, wire version 11) also uses the *composite widget* types
-//! **{10 button, 12 check, 13 input, 16 list, …}** whose bodies the 910 decoder
-//! has **no case for** — it reads the header, then skips straight to the common
-//! tail. The unconsumed widget body shifts the stream, and the trailing op-name
-//! section reads a bogus index (255) into a length-1 array →
-//! `ArrayIndexOutOfBoundsException` at `Component.decode:973`. Interface **1224**
-//! (ritual selection) trips this on its 2 buttons + 1 check; **691** did not (it
-//! uses only the primitive types).
+//! **{10 button, 12 check, 13 input, 15 grid, 16 list, 26 crmview, 11 panel}**.
+//! When the 910 decoder had **no case for** one, it read the header then skipped
+//! straight to the common tail; the unconsumed widget body shifted the stream and
+//! the trailing op-name section read a bogus index (255) into a length-1 array →
+//! `ArrayIndexOutOfBoundsException` at `Component.decode:973`.
+//!
+//! As of 2026-06-24 the 910 client gained decoders for the **static composite
+//! family {10, 12, 13, 15, 16, 26}**, so those bodies are now carried VERBATIM
+//! (native carry — see [`TYPES_910_HAS_BODY`]); the donor body is byte-identical at
+//! the forced version 9 because no field is gated above version 9. Only **11 panel**
+//! still has no 910 decoder and must be downcoded. Interface **1224** (ritual
+//! selection) carries its 2 buttons + 1 check natively now; **691** uses only the
+//! primitive types.
 //!
 //! # The transcode
 //! The header and the common tail decode **identically** between the crate's
@@ -54,9 +60,12 @@ use std::collections::BTreeMap;
 use crate::error::{Context, Result};
 use crate::packet::{ByteWriter, Packet};
 
-/// Component types the 910 `Component.decode` implements a body for. Anything
-/// else has no 910 body case and must be downcoded.
-pub const TYPES_910_HAS_BODY: [u8; 6] = [0, 3, 4, 5, 6, 9];
+/// Component types the 910 `Component.decode` implements a body for, so they are
+/// carried VERBATIM (`w.pdata(body)`). The primitives {0,3,4,5,6,9} plus the static
+/// composite family {10 button, 12 check, 13 input, 15 grid, 16 list, 26 crmview}
+/// the 910 client gained decoders for (2026-06-24). Anything else (only 11 panel
+/// among the donor's composite types) has no 910 body case and must be downcoded.
+pub const TYPES_910_HAS_BODY: [u8; 12] = [0, 3, 4, 5, 6, 9, 10, 12, 13, 15, 16, 26];
 
 /// The wire version the 910 decoder fully handles; transcoded components are
 /// written at this version.
