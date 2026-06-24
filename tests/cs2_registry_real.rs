@@ -59,14 +59,28 @@ fn extract_real_registry_invariants() {
     // landed 2026-06-19, see reclass-data/docs/binary/cs2-ops/cc_setstylesheet.md; + the
     // 4 radiogroup opcodes `cc/if_radiogroup_addoption` (1501/1502) and
     // `cc/if_radiogroup_setoptionselected` (1503/1504) landed 2026-06-20, see
-    // reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md — the ritual multi-focus selector).
-    assert_eq!(switch.case_count, 1505, "case_count");
+    // reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md — the ritual multi-focus selector);
+    // + the 254 composite cc_/if_ opcodes for the 16 native composite components
+    // (button/check/input/slider/combo + grid/carousel/pagedcarousel/pagedlayer/crmview/
+    // cutscenelayer/modelgroup/radialprogressoverlay/groupbox) at sparse synthetic slots in
+    // 1505..=2006, landed 2026-06-24 (wave-1+wave-2+groupbox; the server emits matching ids).
+    // Each carries id_948 (native 948 wire id) so migrate-script renumbers donor scripts onto
+    // the synthetic slot — no component downcode required (reclass-data cs2-ops composite docs).
+    assert_eq!(switch.case_count, 1759, "case_count");
     let ids: Vec<u16> = switch.dispatches.keys().copied().collect();
     assert_eq!(*ids.first().unwrap(), 0);
-    assert_eq!(*ids.last().unwrap(), 1504);
+    assert_eq!(*ids.last().unwrap(), 2006);
+    // The base op space stays contiguous 0..=1504; the composite opcodes occupy sparse
+    // synthetic blocks in 1505..=2006 (the inter-block gap ids fall through to default).
     for (expected, actual) in (0_u16..=1504).zip(ids.iter().copied()) {
-        assert_eq!(expected, actual, "ids must be contiguous 0..=1504");
+        assert_eq!(expected, actual, "base ids must be contiguous 0..=1504");
     }
+    let composite_ids: Vec<u16> = ids.iter().copied().filter(|&id| id > 1504).collect();
+    assert_eq!(composite_ids.len(), 254, "254 composite synthetic-slot opcodes");
+    assert!(
+        composite_ids.iter().all(|&id| (1505..=2006).contains(&id)),
+        "composite ids must lie in 1505..=2006"
+    );
 
     // Unassigned fall-through set.
     let unassigned: Vec<u16> = switch.unassigned.iter().copied().collect();

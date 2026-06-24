@@ -510,6 +510,7 @@ if_clearscripthooks 1 0 0 0 0 0
 if_closesubclient 1 0 0 0 0 0
 if_createchild 4 0 0 0 0 0
 if_createnested 6 0 0 1 0 0
+if_cutscenelayer_setoncutscenefinished 1 0 0 0 0 0
 if_debug_button1 2 0 0 0 0 0
 if_debug_button10 2 0 0 0 0 0
 if_debug_button2 2 0 0 0 0 0
