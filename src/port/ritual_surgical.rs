@@ -1,5 +1,5 @@
-// Surgical composite-opcode neutralisations for the ritual port (17785/17523/
-// 17804). Included into `ritual.rs` (shares its imports + module scope). Each
+// Surgical compatibility rewrites for the ritual port (17523/17804). Included
+// into `ritual.rs` (shares its imports + module scope). Each
 // reproduces the corresponding branch of `build-ritual-scripts.py::
 // apply_surgical_rewrites` (and `_fix_17785_focus_id_overreturn`) as a typed
 // IR transform.
@@ -9,70 +9,9 @@ fn is_int_const(insn: &Insn, n: i32) -> bool {
     insn.op == "push_constant_string" && matches!(insn.operand, Operand::TypedIntConst(v) if v == n)
 }
 
-/// Whether `insn` is `push_constant_string str:"<s>"`.
-fn is_str_const(insn: &Insn, s: &str) -> bool {
-    insn.op == "push_constant_string" && matches!(&insn.operand, Operand::StrConst(v) if v == s)
-}
-
 /// Whether `insn` is `push_int_local <slot>`.
 fn is_push_int_local(insn: &Insn, slot: i32) -> bool {
     insn.op == "push_int_local" && matches!(insn.operand, Operand::LocalRef(v) if v == slot)
-}
-
-/// 17785 — drop the per-row `cc_setonbuttonclick` (948-only). The focus-id
-/// OVER-RETURN fix the Python carried (`_fix_17785_focus_id_overreturn`) is GONE:
-/// it patched the CALLER to discard the two extra tuple ints that 17503 returned
-/// when 17503 was mis-ported to a whole-tuple read. Now [`lower::dbfield_select_element`]
-/// fixes 17503 at the READER (it returns exactly the focus id, as in 948), so the
-/// caller is the faithful routine port — no over-return to undo. Mirrors only the
-/// `cc_setonbuttonclick` half of the `sid == 17785` branch.
-fn surgical_17785(ir: &mut Cs2Ir) -> Result<()> {
-    // Neutralise the 5-instruction cc_setonbuttonclick callback block
-    //     zero-shift to a stack-neutral no-op (push 0 / pop / push 0 / pop /
-    //     branch-to-next), preserving the instruction count.
-    let hits: Vec<usize> = ir
-        .code
-        .iter()
-        .enumerate()
-        .filter(|(_, l)| l.op == "cc_setonbuttonclick")
-        .map(|(i, _)| i)
-        .collect();
-    if hits.len() != 1 {
-        bail!(
-            "script 17785: expected exactly one cc_setonbuttonclick, found {}",
-            hits.len()
-        );
-    }
-    let k = hits[0];
-    if k < 4 {
-        bail!("script 17785: cc_setonbuttonclick too early to carry its callback block");
-    }
-    // Expected shape (k-4 .. k):
-    //   push int:17792; push_int_local 11; push_int_local 8; push str:"ii";
-    //   cc_setonbuttonclick
-    let shape_ok = is_int_const(&ir.code[k - 4], 17792)
-        && is_push_int_local(&ir.code[k - 3], 11)
-        && is_push_int_local(&ir.code[k - 2], 8)
-        && is_str_const(&ir.code[k - 1], "ii")
-        && ir.code[k].op == "cc_setonbuttonclick";
-    if !shape_ok {
-        bail!("script 17785: cc_setonbuttonclick block shape changed");
-    }
-    ir.code[k - 4] = Insn {
-        op: "push_constant_string".into(),
-        operand: Operand::TypedIntConst(0),
-    };
-    ir.code[k - 3] = Insn::bare("pop_int_discard");
-    ir.code[k - 2] = Insn {
-        op: "push_constant_string".into(),
-        operand: Operand::TypedIntConst(0),
-    };
-    ir.code[k - 1] = Insn::bare("pop_int_discard");
-    ir.code[k] = Insn {
-        op: "branch".into(),
-        operand: Operand::Jump((k + 1) as i32),
-    };
-    Ok(())
 }
 
 /// 17523 — show-locked bypass (list every ritual when varbit 53836 == 1). Mirrors
@@ -181,8 +120,7 @@ fn renumber_skipping_placeholder(code: &mut [Insn], old_to_new: &[usize], placeh
 
 /// 17804 — the multi-focus radiogroup branch (UN-STUBBED 2026-06-20). The 910
 /// client gained the `cc_radiogroup_*` opcode family (component type 22 +
-/// `cc_radiogroup_addoption` / `cc_radiogroup_setoptionselected`; see
-/// reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md), so the real ops are now
+/// `cc_radiogroup_addoption` / `cc_radiogroup_setoptionselected`), so the real ops are now
 /// registered 910 opcodes that survive the routine port untouched — the encoder
 /// resolves them by name to the new 910 ids exactly like any other op. This is no
 /// longer a surgical rewrite; the function is retained only as a STRUCTURAL GUARD

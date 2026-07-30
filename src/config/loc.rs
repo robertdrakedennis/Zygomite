@@ -4,7 +4,13 @@ use crate::error::{Context, Result};
 use crate::packet::Packet;
 use std::fmt::Write;
 
+const REVISION_949_BUILD: u32 = 949;
+
 pub fn parse_loc(id: u32, data: &[u8]) -> Result<OpListEntry> {
+    parse_loc_for_build(id, data, 910)
+}
+
+pub fn parse_loc_for_build(id: u32, data: &[u8], build: u32) -> Result<OpListEntry> {
     let mut packet = Packet::new(data);
     let mut ops = Vec::new();
 
@@ -12,7 +18,12 @@ pub fn parse_loc(id: u32, data: &[u8]) -> Result<OpListEntry> {
         match packet.g1()? {
             0 => {
                 if !packet.is_done() {
-                    bail!("loc {id} did not consume full payload");
+                    bail!(
+                        "loc {id} stopped at offset {} of {}; trailing bytes {}",
+                        packet.pos(),
+                        packet.len(),
+                        hex::encode(packet.slice(packet.pos(), packet.len())?)
+                    );
                 }
                 return Ok(OpListEntry { id, ops });
             }
@@ -167,6 +178,15 @@ pub fn parse_loc(id: u32, data: &[u8]) -> Result<OpListEntry> {
                 }
             }
             107 => ops.push(format!("mapelement={}", packet.g2()?)),
+            108 if build >= REVISION_949_BUILD => {
+                ops.push(String::from("unknown108=yes"));
+            }
+            109 if build >= REVISION_949_BUILD => {
+                ops.push(String::from("unknown109=yes"));
+            }
+            110 if build >= REVISION_949_BUILD => {
+                ops.push(String::from("unknown110=yes"));
+            }
             150 => ops.push(format!("membersop1={}", packet.gjstr()?)),
             151 => ops.push(format!("membersop2={}", packet.gjstr()?)),
             152 => ops.push(format!("membersop3={}", packet.gjstr()?)),
@@ -250,6 +270,18 @@ pub fn parse_loc(id: u32, data: &[u8]) -> Result<OpListEntry> {
                 }
             }
             205 => parse_multi_variants_block(&mut packet, &mut ops)?,
+            206 if build >= REVISION_949_BUILD => {
+                let selector = packet.g2()?;
+                let count = usize::from(packet.g1()?);
+                ops.push(format!("unknown206={selector},{count}"));
+                for i in 0..count {
+                    ops.push(format!(
+                        "unknown206record{}={}",
+                        i + 1,
+                        hex::encode(packet.gdata(37)?)
+                    ));
+                }
+            }
             249 => parse_param_ops(&mut packet, &mut ops)?,
             250 => ops.push(format!("bgsoundshape={}", packet.g1()?)),
             251 => ops.push(format!("bgsounddistancefiltered={}", packet.g1()?)),
@@ -267,7 +299,10 @@ pub fn parse_loc(id: u32, data: &[u8]) -> Result<OpListEntry> {
                 packet.g2()?,
                 packet.g2()?
             )),
-            opcode => bail!("unknown loc opcode {opcode} in {id}"),
+            opcode => bail!(
+                "unknown loc opcode {opcode} in {id} at offset {}",
+                packet.pos() - 1
+            ),
         }
     }
 }
@@ -309,5 +344,64 @@ fn gsmart1or2s(packet: &mut Packet<'_>) -> Result<i32> {
         Ok(i32::from(packet.g1()?) - 64)
     } else {
         Ok(i32::from(packet.g2()?) - 49_152)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_loc_for_build;
+
+    #[test]
+    fn revision_949_opcode_109_is_a_flag() {
+        let parsed = parse_loc_for_build(48_646, &[109, 14, 4, 0], 949)
+            .expect("revision-949 location should parse");
+
+        assert_eq!(parsed.ops, ["unknown109=yes", "width=4"]);
+    }
+
+    #[test]
+    fn revision_949_opcode_108_is_a_flag() {
+        let parsed = parse_loc_for_build(137_636, &[108, 14, 4, 0], 949)
+            .expect("revision-949 location should parse");
+
+        assert_eq!(parsed.ops, ["unknown108=yes", "width=4"]);
+    }
+
+    #[test]
+    fn revision_949_opcode_206_has_stable_record_boundaries() {
+        let mut bytes = vec![206, 0, 38, 1];
+        bytes.extend(0_u8..37);
+        bytes.extend([103, 0]);
+
+        let parsed =
+            parse_loc_for_build(48_646, &bytes, 949).expect("revision-949 location should parse");
+
+        assert_eq!(parsed.ops[0], "unknown206=38,1");
+        assert_eq!(
+            parsed.ops[1],
+            "unknown206record1=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324"
+        );
+        assert_eq!(parsed.ops[2], "occlude=no");
+    }
+
+    #[test]
+    fn revision_949_opcode_110_is_a_flag_before_a_model_block() {
+        let parsed = parse_loc_for_build(
+            138_982,
+            &[110, 1, 2, 0, 2, 0, 42, 0, 43, 22, 1, 0, 44, 23, 0],
+            949,
+        )
+        .expect("revision-949 location model sets should parse");
+
+        assert_eq!(
+            parsed.ops,
+            [
+                "unknown110=yes",
+                "model=0,42",
+                "model=0,43",
+                "model=22,44",
+                "occlude=yes",
+            ]
+        );
     }
 }

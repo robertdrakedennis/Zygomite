@@ -2,19 +2,78 @@ use serde::Serialize;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct MapSquare {
+    #[serde(rename = "presentFileIds")]
+    pub present_file_ids: Vec<u32>,
     pub landscape: Option<LandscapeData>,
     #[serde(rename = "underwaterLandscape")]
     pub underwater_landscape: Option<LandscapeData>,
     pub locs: Vec<MapLoc>,
     #[serde(rename = "underwaterLocs")]
     pub underwater_locs: Vec<MapLoc>,
+    #[serde(rename = "npcSpawns")]
+    pub npc_spawns: Option<NpcSpawnData>,
     #[serde(rename = "terrainFile5")]
     pub terrain_file5: Option<MapFile5Terrain>,
     #[serde(rename = "mapFile5TerrainMetadata")]
     pub map_file5_terrain_metadata: Option<MapFile5Terrain>,
+    #[serde(rename = "legacyTerrainMetadataPayload")]
+    pub legacy_terrain_metadata_payload: Option<Vec<u8>>,
     pub environment: Option<Environment>,
+    #[serde(rename = "legacyEnvironmentPayload")]
+    pub legacy_environment_payload: Option<Vec<u8>>,
     pub lights: Vec<PointLight>,
+    #[serde(rename = "legacyPointLightsPayload")]
+    pub legacy_point_lights_payload: Option<Vec<u8>>,
     pub water: Vec<WaterPatch>,
+    #[serde(rename = "legacyWaterPayload")]
+    pub legacy_water_payload: Option<Vec<u8>>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct NpcSpawnData {
+    #[serde(rename = "declaredCount")]
+    pub declared_count: u16,
+    #[serde(rename = "handlerStream")]
+    pub handler_stream: Vec<u8>,
+    #[serde(rename = "semanticStatus")]
+    pub semantic_status: NpcSemanticStatus,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct NpcSemanticStatus {
+    #[serde(rename = "typeIdsDecoded")]
+    pub type_ids_decoded: bool,
+    #[serde(rename = "handlerPayloadsDecoded")]
+    pub handler_payloads_decoded: bool,
+    pub reason: &'static str,
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct MapReferences {
+    #[serde(rename = "locIds")]
+    pub loc_ids: Vec<u32>,
+    #[serde(rename = "floorOverlayIds")]
+    pub floor_overlay_ids: Vec<u32>,
+    #[serde(rename = "floorUnderlayIds")]
+    pub floor_underlay_ids: Vec<u32>,
+    #[serde(rename = "terrainSlot1Ids")]
+    pub terrain_slot1_ids: Vec<u32>,
+    #[serde(rename = "terrainSlot4Ids")]
+    pub terrain_slot4_ids: Vec<u32>,
+    #[serde(rename = "skyboxIds")]
+    pub skybox_ids: Vec<u32>,
+    #[serde(rename = "materialIds")]
+    pub material_ids: Vec<u32>,
+    #[serde(rename = "textureIds")]
+    pub texture_ids: Vec<u32>,
+    #[serde(rename = "lightTypeIds")]
+    pub light_type_ids: Vec<u32>,
+    #[serde(rename = "pointLightIds")]
+    pub point_light_ids: Vec<u32>,
+    #[serde(rename = "waterTypeIds")]
+    pub water_type_ids: Vec<u32>,
+    #[serde(rename = "npcHandlerStreamUnresolved")]
+    pub npc_handler_stream_unresolved: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -73,6 +132,8 @@ pub struct Environment {
     pub colour_remap: EnvColourGradingSettings,
     #[serde(rename = "lightProbe")]
     pub light_probe: EnvLightProbeSettings,
+    #[serde(rename = "revision949Tail")]
+    pub revision_949_tail: Option<u8>,
 }
 
 #[derive(Clone, Debug, Serialize)]

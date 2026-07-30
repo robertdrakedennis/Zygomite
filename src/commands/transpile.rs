@@ -1390,7 +1390,7 @@ struct TranspileDiagnosticsReport {
 /// Aggregate structured-decompilation coverage: how many scripts produced
 /// editable structured TypeScript vs. fell back to the lossless ASM trailer,
 /// plus a histogram of the blockers that forced the fallback. This is the
-/// headline completeness metric (see docs/cs2-completeness-plan.md).
+/// headline completeness metric.
 #[derive(Serialize)]
 struct CoverageSummary {
     total: usize,

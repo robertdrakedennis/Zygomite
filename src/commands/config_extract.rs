@@ -17,11 +17,11 @@ use crate::config::{
     parse_achievement, parse_area, parse_bas, parse_billboard, parse_bugtemplate, parse_category,
     parse_controller, parse_cursor, parse_dbrow, parse_dbtable, parse_enum, parse_gamelogevent,
     parse_headbar, parse_hitmark, parse_hunt, parse_idk, parse_inv, parse_itemcode, parse_light,
-    parse_loc, parse_material, parse_mel, parse_mesanim, parse_msi, parse_npc, parse_obj,
-    parse_overlay, parse_param, parse_particle_effector, parse_particle_emitter, parse_quest,
-    parse_quickchatcat, parse_quickchatphrase, parse_seq, parse_seqgroup, parse_skybox, parse_spot,
-    parse_struct, parse_stylesheet, parse_texture, parse_underlay, parse_var_client_string,
-    parse_var_npc_bit, parse_var_shared, parse_var_shared_string, parse_water, parse_worldarea,
+    parse_material, parse_mel, parse_mesanim, parse_msi, parse_npc, parse_overlay, parse_param,
+    parse_particle_effector, parse_particle_emitter, parse_quest, parse_quickchatcat,
+    parse_quickchatphrase, parse_seq, parse_seqgroup, parse_skybox, parse_spot, parse_struct,
+    parse_stylesheet, parse_texture, parse_underlay, parse_var_client_string, parse_var_npc_bit,
+    parse_var_shared, parse_var_shared_string, parse_water, parse_worldarea,
 };
 use crate::constants::{
     ARCHIVE_ACHIEVEMENTS, ARCHIVE_BILLBOARDS, ARCHIVE_CONFIG, ARCHIVE_ENUM_CONFIG,
@@ -324,7 +324,8 @@ pub fn run_configs(ctx: &CommandContext, opts: ConfigsOpts) -> Result<()> {
             for (file, data) in files {
                 let loc_id = (group << 8) | file;
                 locs.push(
-                    parse_loc(loc_id, &data).with_context(|| format!("parse_loc id {loc_id}"))?,
+                    crate::config::parse_loc_for_build(loc_id, &data, build)
+                        .with_context(|| format!("parse_loc id {loc_id}"))?,
                 );
             }
         }
@@ -332,7 +333,10 @@ pub fn run_configs(ctx: &CommandContext, opts: ConfigsOpts) -> Result<()> {
         let files = crate::js5::unpack_group(&config_index, CONFIG_GROUP_LOC_LEGACY, &payload)?;
         locs.reserve(files.len());
         for (id, data) in files {
-            locs.push(parse_loc(id, &data).with_context(|| format!("parse_loc id {id}"))?);
+            locs.push(
+                crate::config::parse_loc_for_build(id, &data, build)
+                    .with_context(|| format!("parse_loc id {id}"))?,
+            );
         }
     }
 
@@ -364,7 +368,8 @@ pub fn run_configs(ctx: &CommandContext, opts: ConfigsOpts) -> Result<()> {
             for (file, data) in files {
                 let obj_id = (group << 8) | file;
                 objs.push(
-                    parse_obj(obj_id, &data).with_context(|| format!("parse_obj id {obj_id}"))?,
+                    crate::config::parse_obj_for_build(obj_id, &data, build)
+                        .with_context(|| format!("parse_obj id {obj_id}"))?,
                 );
             }
         }
@@ -372,7 +377,10 @@ pub fn run_configs(ctx: &CommandContext, opts: ConfigsOpts) -> Result<()> {
         let files = crate::js5::unpack_group(&config_index, CONFIG_GROUP_OBJ_LEGACY, &payload)?;
         objs.reserve(files.len());
         for (id, data) in files {
-            objs.push(parse_obj(id, &data).with_context(|| format!("parse_obj id {id}"))?);
+            objs.push(
+                crate::config::parse_obj_for_build(id, &data, build)
+                    .with_context(|| format!("parse_obj id {id}"))?,
+            );
         }
     }
 

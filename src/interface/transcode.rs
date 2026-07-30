@@ -11,11 +11,10 @@
 //! the trailing op-name section read a bogus index (255) into a length-1 array →
 //! `ArrayIndexOutOfBoundsException` at `Component.decode:973`.
 //!
-//! As of 2026-06-24 the 910 client gained decoders for the **static composite
-//! family {10, 12, 13, 15, 16, 26}**, so those bodies are now carried VERBATIM
+//! The 910 client now decodes the full **static composite family
+//! {10, 11, 12, 13, 15, 16, 26}**, so those bodies are carried VERBATIM
 //! (native carry — see [`TYPES_910_HAS_BODY`]); the donor body is byte-identical at
-//! the forced version 9 because no field is gated above version 9. Only **11 panel**
-//! still has no 910 decoder and must be downcoded. Interface **1224** (ritual
+//! the forced version 9 because no field is gated above version 9. Interface **1224** (ritual
 //! selection) carries its 2 buttons + 1 check natively now; **691** uses only the
 //! primitive types.
 //!
@@ -62,10 +61,9 @@ use crate::packet::{ByteWriter, Packet};
 
 /// Component types the 910 `Component.decode` implements a body for, so they are
 /// carried VERBATIM (`w.pdata(body)`). The primitives {0,3,4,5,6,9} plus the static
-/// composite family {10 button, 12 check, 13 input, 15 grid, 16 list, 26 crmview}
-/// the 910 client gained decoders for (2026-06-24). Anything else (only 11 panel
-/// among the donor's composite types) has no 910 body case and must be downcoded.
-pub const TYPES_910_HAS_BODY: [u8; 12] = [0, 3, 4, 5, 6, 9, 10, 12, 13, 15, 16, 26];
+/// composite family {10 button, 11 panel, 12 check, 13 input, 15 grid, 16 list,
+/// 26 crmview} the 910 client gained decoders for.
+pub const TYPES_910_HAS_BODY: [u8; 13] = [0, 3, 4, 5, 6, 9, 10, 11, 12, 13, 15, 16, 26];
 
 /// The wire version the 910 decoder fully handles; transcoded components are
 /// written at this version.

@@ -72,7 +72,17 @@ fn op_key_to_ref_kind(key: &str) -> Option<&'static str> {
         | "shardlink"
         | "shardtemplate"
         | "placeholderlink"
-        | "placeholdertemplate" => Some("obj"),
+        | "placeholdertemplate"
+        | "count1"
+        | "count2"
+        | "count3"
+        | "count4"
+        | "count5"
+        | "count6"
+        | "count7"
+        | "count8"
+        | "count9"
+        | "count10" => Some("obj"),
         // Cursors
         "cursor1" | "cursor2" | "cursor3" | "cursor4" | "cursor5" | "cursor6" | "icursor1"
         | "icursor2" | "icursor3" | "icursor4" | "icursor5" | "cursorattack" => Some("cursor"),
@@ -160,21 +170,12 @@ fn scan_seq(entry: &SeqEntry) -> RefMap {
     let mut refs = RefMap::new();
     for f in &entry.frames {
         if f.anim_id != 0xFFFF {
-            let id = u32::from(f.anim_id);
-            insert_ref_id(&mut refs, "seq", id);
-            insert_ref_id(&mut refs, "anim", id);
+            insert_ref_id(&mut refs, "anim", u32::from(f.anim_id));
         }
     }
     for f in &entry.iframes {
         if f.anim_id != 0xFFFF {
-            let id = u32::from(f.anim_id);
-            insert_ref_id(&mut refs, "seq", id);
-            insert_ref_id(&mut refs, "anim", id);
-        }
-    }
-    for &w in &entry.walkmerge {
-        if w != 0xFFFF {
-            refs.entry("seq".into()).or_default().insert(u32::from(w));
+            insert_ref_id(&mut refs, "anim", u32::from(f.anim_id));
         }
     }
     if let Some(g) = entry.group {
@@ -285,7 +286,8 @@ fn build_legacy_oplist_section(
 ) -> Result<BTreeMap<u32, RefMap>> {
     let mut map = BTreeMap::new();
     for_each_group_file(cache, archive, group, |id, data| {
-        let entry = parse(id, data)?;
+        let entry = parse(id, data)
+            .with_context(|| format!("parse config archive {archive} group {group} id {id}"))?;
         map.insert(id, scan_oplist(&entry.ops));
         Ok(())
     })?;
@@ -301,7 +303,8 @@ fn build_split_oplist_section(
 ) -> Result<BTreeMap<u32, RefMap>> {
     let mut map = BTreeMap::new();
     for_each_split_or_legacy_file(cache, archive, bit_shift, legacy_group, |id, data| {
-        let entry = parse(id, data)?;
+        let entry =
+            parse(id, data).with_context(|| format!("parse config archive {archive} id {id}"))?;
         map.insert(id, scan_oplist(&entry.ops));
         Ok(())
     })?;
@@ -379,7 +382,7 @@ impl GraphSectionTask {
                 ARCHIVE_OBJ_CONFIG,
                 8,
                 CONFIG_GROUP_OBJ_LEGACY,
-                crate::config::parse_obj,
+                |id, data| crate::config::parse_obj_for_build(id, data, build),
             )?)),
             Self::Npc => Ok(GraphSection::Npc(build_split_oplist_section(
                 cache,
@@ -393,7 +396,7 @@ impl GraphSectionTask {
                 ARCHIVE_LOC_CONFIG,
                 8,
                 CONFIG_GROUP_LOC_LEGACY,
-                crate::config::parse_loc,
+                |id, data| crate::config::parse_loc_for_build(id, data, build),
             )?)),
             Self::Bas => Ok(GraphSection::Bas(build_legacy_oplist_section(
                 cache,
@@ -656,7 +659,7 @@ pub fn write_refs_json(graph: &ConfigRefGraph, out_dir: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{scan_oplist, split_config_id, varbit_refs};
+    use super::{scan_oplist, scan_seq, split_config_id, varbit_refs};
 
     #[test]
     fn scan_oplist_extracts_multivar_varbit_and_varp() {
@@ -683,6 +686,12 @@ mod tests {
     }
 
     #[test]
+    fn scan_oplist_extracts_stack_variant_objects() {
+        let refs = scan_oplist(&["count1=70000,5".to_string()]);
+        assert_eq!(refs.get("obj").map(|s| s.contains(&70_000)), Some(true));
+    }
+
+    #[test]
     fn split_config_id_uses_group_shift() {
         assert_eq!(0x0305, split_config_id(3, 5, 8));
         assert_eq!(0x0185, split_config_id(3, 5, 7));
@@ -698,5 +707,33 @@ mod tests {
             refs.get("varp_player").map(|ids| ids.contains(&5)),
             Some(true)
         );
+    }
+
+    #[test]
+    fn seq_frame_sets_and_walkmerge_entries_are_not_sequence_ids() {
+        let entry = crate::config::parse_seq(
+            1,
+            &[
+                1, 0, 1, 0, 5, 0, 2, 0x11, 0x56, // frame: anim 4438
+                3, 1, 7, // walkmerge entry 7
+                24, 0, 8, // seqgroup 8
+                25, 0, 9, // keyframeset 9
+                0,
+            ],
+        )
+        .expect("parse seq");
+        let refs = scan_seq(&entry);
+
+        assert_eq!(
+            refs.get("anim")
+                .map(|ids| ids.iter().copied().collect::<Vec<_>>()),
+            Some(vec![9, 4438])
+        );
+        assert_eq!(
+            refs.get("seqgroup")
+                .map(|ids| ids.iter().copied().collect::<Vec<_>>()),
+            Some(vec![8])
+        );
+        assert!(!refs.contains_key("seq"));
     }
 }

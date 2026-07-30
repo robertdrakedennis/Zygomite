@@ -25,6 +25,7 @@ use crate::constants::{
     CONFIG_GROUP_VAR_REGION, CONFIG_GROUP_VAR_WORLD,
 };
 use crate::error::Result;
+use crate::explain_transitive::hook_callees;
 use crate::interface::{ComponentDeps, parse_component_deps};
 use crate::js5;
 use crate::script::{CompiledScript, OpcodeBook, Operand, decode_script};
@@ -701,45 +702,47 @@ impl ResolverContext {
         }
 
         // ── Load npcs, objs, locs, seqs, spots, invs from their config archives ──
-        let load_config_archive = |archive: u32,
-                                   bit_shift: u32,
-                                   legacy_group: u32,
-                                   parser: fn(u32, &[u8]) -> crate::error::Result<OpListEntry>|
-         -> Result<BTreeMap<u32, OpListEntry>> {
-            if crate::fixture::ensure_archive_complete(cache.root(), tar_path, archive).is_ok() {
-                let c2 = FlatCache::open(cache.root())?;
-                let idx = c2.archive_index(archive)?;
-                let mut map = BTreeMap::new();
-                for group in &idx.group_id {
-                    let files = c2.group_files_with_index(&idx, archive, *group)?;
-                    for (file, data) in files {
-                        let id = (group << bit_shift) | file;
-                        if let Ok(entry) = parser(id, &data) {
-                            map.insert(id, entry);
+        let load_config_archive =
+            |archive: u32,
+             bit_shift: u32,
+             legacy_group: u32,
+             parser: &dyn Fn(u32, &[u8]) -> crate::error::Result<OpListEntry>|
+             -> Result<BTreeMap<u32, OpListEntry>> {
+                if crate::fixture::ensure_archive_complete(cache.root(), tar_path, archive).is_ok()
+                {
+                    let c2 = FlatCache::open(cache.root())?;
+                    let idx = c2.archive_index(archive)?;
+                    let mut map = BTreeMap::new();
+                    for group in &idx.group_id {
+                        let files = c2.group_files_with_index(&idx, archive, *group)?;
+                        for (file, data) in files {
+                            let id = (group << bit_shift) | file;
+                            if let Ok(entry) = parser(id, &data) {
+                                map.insert(id, entry);
+                            }
                         }
                     }
+                    return Ok(map);
                 }
-                return Ok(map);
-            }
-            if config_archive_available
-                && let Some(payload) = cache.get(ARCHIVE_CONFIG, legacy_group)?
-            {
-                let config_index = cache.archive_index(ARCHIVE_CONFIG)?;
-                let entries = js5::unpack_group(&config_index, legacy_group, &payload)?;
-                return Ok(entries
-                    .into_iter()
-                    .filter_map(|(id, data)| parser(id, &data).ok().map(|e| (id, e)))
-                    .collect());
-            }
-            Ok(BTreeMap::new())
-        };
+                if config_archive_available
+                    && let Some(payload) = cache.get(ARCHIVE_CONFIG, legacy_group)?
+                {
+                    let config_index = cache.archive_index(ARCHIVE_CONFIG)?;
+                    let entries = js5::unpack_group(&config_index, legacy_group, &payload)?;
+                    return Ok(entries
+                        .into_iter()
+                        .filter_map(|(id, data)| parser(id, &data).ok().map(|e| (id, e)))
+                        .collect());
+                }
+                Ok(BTreeMap::new())
+            };
 
         let npcs = if options.load_export_configs {
             load_config_archive(
                 ARCHIVE_NPC_CONFIG,
                 7,
                 CONFIG_GROUP_NPC_LEGACY,
-                crate::config::parse_npc,
+                &crate::config::parse_npc,
             )?
         } else {
             BTreeMap::new()
@@ -749,7 +752,7 @@ impl ResolverContext {
                 ARCHIVE_OBJ_CONFIG,
                 8,
                 CONFIG_GROUP_OBJ_LEGACY,
-                crate::config::parse_obj,
+                &|id, data| crate::config::parse_obj_for_build(id, data, build),
             )?
         } else {
             BTreeMap::new()
@@ -759,7 +762,7 @@ impl ResolverContext {
                 ARCHIVE_LOC_CONFIG,
                 8,
                 CONFIG_GROUP_LOC_LEGACY,
-                crate::config::parse_loc,
+                &|id, data| crate::config::parse_loc_for_build(id, data, build),
             )?
         } else {
             BTreeMap::new()
@@ -1328,7 +1331,16 @@ fn resolve_script(
 ) -> DependencyNode {
     let script_id = entity.id;
 
-    if let Some(script) = ctx.decoded_scripts.get(&script_id) {
+    // Interface hooks and gosub operands carry the natural script group id,
+    // while exported clientscript files are keyed as (group << 16) | file.
+    // Most modern scripts live at file 0, so resolve the packed cache key as a
+    // fallback instead of silently reporting an empty script node.
+    let packed_script_id = script_id << 16;
+    if let Some(script) = ctx
+        .decoded_scripts
+        .get(&script_id)
+        .or_else(|| ctx.decoded_scripts.get(&packed_script_id))
+    {
         let mut deps = Vec::new();
 
         for instruction in &script.code {
@@ -1369,6 +1381,23 @@ fn resolve_script(
                 }
                 _ => {}
             }
+        }
+
+        // UI callback bindings are script dependencies too, but their callback
+        // ids are ordinary integer literals inside the cc_seton*/if_seton*
+        // argument block rather than Operand::Script values. Reuse the
+        // conservative callback decoder from explain-interface --transitive so
+        // callbacks such as ritual output recomputation are not omitted.
+        for called_id in hook_callees(script) {
+            let called_ref = EntityRef::new(EntityType::Script, called_id as u32);
+            deps.push(resolve(
+                ctx,
+                &called_ref,
+                visited,
+                depth + 1,
+                max_depth,
+                stats,
+            ));
         }
 
         let local_count =

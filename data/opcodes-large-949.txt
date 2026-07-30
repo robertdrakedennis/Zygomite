@@ -1,0 +1,4 @@
+// opcode,large-operand flag — revision 949 cache evidence.
+// Opcode 2009 (`unk11170`) carries a 4-byte operand. Reading it as the default
+// 1-byte engine operand leaves one synthetic opcode-0 instruction per use.
+2009,1

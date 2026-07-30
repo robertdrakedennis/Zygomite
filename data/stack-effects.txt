@@ -143,6 +143,7 @@ cc_gettargetmask 0 0 0 1 0 0
 cc_gettext 0 0 0 0 1 0
 cc_gettrans 0 0 0 1 0 0
 cc_getwidth 0 0 0 1 0 0
+cc_getstylesheet 0 0 0 1 0 0
 cc_getx 0 0 0 1 0 0
 cc_gety 0 0 0 1 0 0
 cc_param 1 0 0 1 1 0
@@ -247,6 +248,7 @@ date_runeday_todate 1 0 0 3 0 0
 date_year 0 0 0 1 0 0
 db_find_get 1 0 0 1 0 0
 db_find_refine 2 0 0 1 0 0
+db_find_sort 3 0 0 0 0 0
 db_findnext 0 0 0 2 0 0
 db_getfieldcount 2 0 0 1 0 0
 db_getrowtable 1 0 0 1 0 0
@@ -561,6 +563,7 @@ if_getscrollheight 1 0 0 1 0 0
 if_getscrollwidth 1 0 0 1 0 0
 if_getscrollx 1 0 0 1 0 0
 if_getscrolly 1 0 0 1 0 0
+if_getstylesheet 1 0 0 1 0 0
 if_gettargetmask 1 0 0 1 0 0
 if_gettext 1 0 0 0 1 0
 if_gettop 0 0 0 1 0 0
@@ -578,6 +581,8 @@ if_opensubclient 2 0 0 0 0 0
 if_resetlinkplayer 1 0 0 0 0 0
 if_resetmodellighting 1 0 0 0 0 0
 if_resume_pausebutton 1 0 0 0 0 0
+if_scrollbar_setup 4 0 0 0 0 0
+if_scrollbar_setvisible 2 0 0 0 0 0
 if_set2dangle 1 0 0 0 0 0
 if_set_gamescreen_enabled 1 0 0 0 0 0
 if_setalpha 1 0 0 0 0 0
@@ -588,6 +593,8 @@ if_setdragdeadtime 1 0 0 0 0 0
 if_setdragdeadzone 1 0 0 0 0 0
 if_setdraggable 1 0 0 0 0 0
 if_setdragrenderbehaviour 1 0 0 0 0 0
+if_setenabled 2 0 0 0 0 0
+if_setfeedbackmode 2 0 0 0 0 0
 if_setfill 1 0 0 0 0 0
 if_setfontmono 1 0 0 0 0 0
 if_setgraphic 1 0 0 0 0 0
@@ -620,6 +627,7 @@ if_setobject_nonum 1 0 0 0 0 0
 if_setobject_wearcol 1 0 0 0 0 0
 if_setobject_wearcol_alwaysnum 1 0 0 0 0 0
 if_setobject_wearcol_nonum 1 0 0 0 0 0
+if_setonbuttonclick 1 0 0 0 0 0
 if_setoncameraupdatetransmit 1 0 0 0 0 0
 if_setoncamfinished 1 0 0 0 0 0
 if_setonchattransmit 1 0 0 0 0 0

@@ -1,9 +1,9 @@
 {
   "schema": "cs2-registry-report/v1",
   "summary": {
-    "errors": 0,
-    "warnings": 1,
-    "infos": 2095
+    "errors": 1,
+    "warnings": 0,
+    "infos": 2064
   },
   "findings": [
     {
@@ -2970,6 +2970,41 @@
     {
       "check": "C5",
       "severity": "info",
+      "id_910": 1535,
+      "name": "cc_setenabled",
+      "message": "registry name `cc_setenabled` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1537,
+      "name": "cc_setfeedbackmode",
+      "message": "registry name `cc_setfeedbackmode` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1539,
+      "name": "cc_scrollbar_setvisible",
+      "message": "registry name `cc_scrollbar_setvisible` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1541,
+      "name": "cc_scrollbar_setup",
+      "message": "registry name `cc_scrollbar_setup` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 1543,
+      "name": "cc_setonbuttonclick",
+      "message": "registry name `cc_setonbuttonclick` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
       "id_910": 1549,
       "name": "cc_input_setup",
       "message": "registry name `cc_input_setup` has no stack-effects.txt row"
@@ -4543,10 +4578,88 @@
       "message": "registry name `if_groupbox_setheaderlayout` has no stack-effects.txt row"
     },
     {
-      "check": "C5b",
-      "severity": "warning",
-      "name": "cc_getparentlayer",
-      "message": "stack-effects.txt command `cc_getparentlayer` not in registry"
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2007,
+      "name": "cc_radiogroup_setselectionlimits",
+      "message": "registry name `cc_radiogroup_setselectionlimits` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2008,
+      "name": "cc_radiogroup_setoptions",
+      "message": "registry name `cc_radiogroup_setoptions` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2009,
+      "name": "cc_radiogroup_clearoptions",
+      "message": "registry name `cc_radiogroup_clearoptions` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2010,
+      "name": "if_getenabled",
+      "message": "registry name `if_getenabled` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2011,
+      "name": "cc_setchildspacing",
+      "message": "registry name `cc_setchildspacing` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2012,
+      "name": "if_getchildspacing",
+      "message": "registry name `if_getchildspacing` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2013,
+      "name": "cc_panel_setisvertical",
+      "message": "registry name `cc_panel_setisvertical` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2014,
+      "name": "cc_text_settrans",
+      "message": "registry name `cc_text_settrans` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2017,
+      "name": "cc_getdynamiclayer",
+      "message": "registry name `cc_getdynamiclayer` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2018,
+      "name": "stylesheet_get_value",
+      "message": "registry name `stylesheet_get_value` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2019,
+      "name": "varreference_getvalue",
+      "message": "registry name `varreference_getvalue` has no stack-effects.txt row"
+    },
+    {
+      "check": "C5",
+      "severity": "info",
+      "id_910": 2020,
+      "name": "grid_calculate_extent",
+      "message": "registry name `grid_calculate_extent` has no stack-effects.txt row"
     },
     {
       "check": "C6",
@@ -5109,18 +5222,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "cc_getparentlayer",
-      "message": "opcodes-947.txt name `cc_getparentlayer` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_getstylesheet",
-      "message": "opcodes-947.txt name `cc_getstylesheet` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "cc_graphic_getangle",
       "message": "opcodes-947.txt name `cc_graphic_getangle` unmatched in registry (likely new 947 command)"
     },
@@ -5295,12 +5396,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "cc_panel_setisvertical",
-      "message": "opcodes-947.txt name `cc_panel_setisvertical` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "cc_prioritiseop_get",
       "message": "opcodes-947.txt name `cc_prioritiseop_get` unmatched in registry (likely new 947 command)"
     },
@@ -5327,12 +5422,6 @@
       "severity": "info",
       "name": "cc_prioritiseop_setnamefilter",
       "message": "opcodes-947.txt name `cc_prioritiseop_setnamefilter` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_radiogroup_clearoptions",
-      "message": "opcodes-947.txt name `cc_radiogroup_clearoptions` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5381,18 +5470,6 @@
       "severity": "info",
       "name": "cc_radiogroup_setoptionenabled",
       "message": "opcodes-947.txt name `cc_radiogroup_setoptionenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_radiogroup_setoptions",
-      "message": "opcodes-947.txt name `cc_radiogroup_setoptions` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_radiogroup_setselectionlimits",
-      "message": "opcodes-947.txt name `cc_radiogroup_setselectionlimits` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5457,26 +5534,8 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "cc_scrollbar_setup",
-      "message": "opcodes-947.txt name `cc_scrollbar_setup` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "cc_scrollbar_setupvisuals",
       "message": "opcodes-947.txt name `cc_scrollbar_setupvisuals` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_scrollbar_setvisible",
-      "message": "opcodes-947.txt name `cc_scrollbar_setvisible` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_setchildspacing",
-      "message": "opcodes-947.txt name `cc_setchildspacing` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5501,18 +5560,6 @@
       "severity": "info",
       "name": "cc_setcustomheadretex",
       "message": "opcodes-947.txt name `cc_setcustomheadretex` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_setenabled",
-      "message": "opcodes-947.txt name `cc_setenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_setfeedbackmode",
-      "message": "opcodes-947.txt name `cc_setfeedbackmode` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5549,12 +5596,6 @@
       "severity": "info",
       "name": "cc_setobject_wearcol_long",
       "message": "opcodes-947.txt name `cc_setobject_wearcol_long` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_setonbuttonclick",
-      "message": "opcodes-947.txt name `cc_setonbuttonclick` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -5681,12 +5722,6 @@
       "severity": "info",
       "name": "cc_text_settext",
       "message": "opcodes-947.txt name `cc_text_settext` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "cc_text_settrans",
-      "message": "opcodes-947.txt name `cc_text_settrans` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -6105,18 +6140,6 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "if_getchildspacing",
-      "message": "opcodes-947.txt name `if_getchildspacing` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_getenabled",
-      "message": "opcodes-947.txt name `if_getenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "if_getfeedbackmode",
       "message": "opcodes-947.txt name `if_getfeedbackmode` unmatched in registry (likely new 947 command)"
     },
@@ -6131,12 +6154,6 @@
       "severity": "info",
       "name": "if_getmargins",
       "message": "opcodes-947.txt name `if_getmargins` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_getstylesheet",
-      "message": "opcodes-947.txt name `if_getstylesheet` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -6471,20 +6488,8 @@
     {
       "check": "C6",
       "severity": "info",
-      "name": "if_scrollbar_setup",
-      "message": "opcodes-947.txt name `if_scrollbar_setup` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
       "name": "if_scrollbar_setupvisuals",
       "message": "opcodes-947.txt name `if_scrollbar_setupvisuals` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_scrollbar_setvisible",
-      "message": "opcodes-947.txt name `if_scrollbar_setvisible` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -6515,18 +6520,6 @@
       "severity": "info",
       "name": "if_setcustomheadretex",
       "message": "opcodes-947.txt name `if_setcustomheadretex` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_setenabled",
-      "message": "opcodes-947.txt name `if_setenabled` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_setfeedbackmode",
-      "message": "opcodes-947.txt name `if_setfeedbackmode` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -6563,12 +6556,6 @@
       "severity": "info",
       "name": "if_setobject_wearcol_long",
       "message": "opcodes-947.txt name `if_setobject_wearcol_long` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "if_setonbuttonclick",
-      "message": "opcodes-947.txt name `if_setonbuttonclick` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -7223,12 +7210,6 @@
       "severity": "info",
       "name": "stylesheet_get_parent_id",
       "message": "opcodes-947.txt name `stylesheet_get_parent_id` unmatched in registry (likely new 947 command)"
-    },
-    {
-      "check": "C6",
-      "severity": "info",
-      "name": "stylesheet_get_value",
-      "message": "opcodes-947.txt name `stylesheet_get_value` unmatched in registry (likely new 947 command)"
     },
     {
       "check": "C6",
@@ -8355,18 +8336,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "cc_getparentlayer",
-      "message": "opcodes-948.txt name `cc_getparentlayer` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_getstylesheet",
-      "message": "opcodes-948.txt name `cc_getstylesheet` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "cc_graphic_getangle",
       "message": "opcodes-948.txt name `cc_graphic_getangle` unmatched in registry (likely new 948 command)"
     },
@@ -8541,12 +8510,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "cc_panel_setisvertical",
-      "message": "opcodes-948.txt name `cc_panel_setisvertical` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "cc_prioritiseop_get",
       "message": "opcodes-948.txt name `cc_prioritiseop_get` unmatched in registry (likely new 948 command)"
     },
@@ -8573,12 +8536,6 @@
       "severity": "info",
       "name": "cc_prioritiseop_setnamefilter",
       "message": "opcodes-948.txt name `cc_prioritiseop_setnamefilter` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_radiogroup_clearoptions",
-      "message": "opcodes-948.txt name `cc_radiogroup_clearoptions` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -8627,18 +8584,6 @@
       "severity": "info",
       "name": "cc_radiogroup_setoptionenabled",
       "message": "opcodes-948.txt name `cc_radiogroup_setoptionenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_radiogroup_setoptions",
-      "message": "opcodes-948.txt name `cc_radiogroup_setoptions` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_radiogroup_setselectionlimits",
-      "message": "opcodes-948.txt name `cc_radiogroup_setselectionlimits` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -8703,26 +8648,8 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "cc_scrollbar_setup",
-      "message": "opcodes-948.txt name `cc_scrollbar_setup` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "cc_scrollbar_setupvisuals",
       "message": "opcodes-948.txt name `cc_scrollbar_setupvisuals` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_scrollbar_setvisible",
-      "message": "opcodes-948.txt name `cc_scrollbar_setvisible` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_setchildspacing",
-      "message": "opcodes-948.txt name `cc_setchildspacing` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -8747,18 +8674,6 @@
       "severity": "info",
       "name": "cc_setcustomheadretex",
       "message": "opcodes-948.txt name `cc_setcustomheadretex` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_setenabled",
-      "message": "opcodes-948.txt name `cc_setenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_setfeedbackmode",
-      "message": "opcodes-948.txt name `cc_setfeedbackmode` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -8795,12 +8710,6 @@
       "severity": "info",
       "name": "cc_setobject_wearcol_long",
       "message": "opcodes-948.txt name `cc_setobject_wearcol_long` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_setonbuttonclick",
-      "message": "opcodes-948.txt name `cc_setonbuttonclick` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -8927,12 +8836,6 @@
       "severity": "info",
       "name": "cc_text_settext",
       "message": "opcodes-948.txt name `cc_text_settext` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "cc_text_settrans",
-      "message": "opcodes-948.txt name `cc_text_settrans` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -9351,18 +9254,6 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "if_getchildspacing",
-      "message": "opcodes-948.txt name `if_getchildspacing` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_getenabled",
-      "message": "opcodes-948.txt name `if_getenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "if_getfeedbackmode",
       "message": "opcodes-948.txt name `if_getfeedbackmode` unmatched in registry (likely new 948 command)"
     },
@@ -9377,12 +9268,6 @@
       "severity": "info",
       "name": "if_getmargins",
       "message": "opcodes-948.txt name `if_getmargins` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_getstylesheet",
-      "message": "opcodes-948.txt name `if_getstylesheet` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -9717,20 +9602,8 @@
     {
       "check": "C6b",
       "severity": "info",
-      "name": "if_scrollbar_setup",
-      "message": "opcodes-948.txt name `if_scrollbar_setup` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
       "name": "if_scrollbar_setupvisuals",
       "message": "opcodes-948.txt name `if_scrollbar_setupvisuals` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_scrollbar_setvisible",
-      "message": "opcodes-948.txt name `if_scrollbar_setvisible` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -9761,18 +9634,6 @@
       "severity": "info",
       "name": "if_setcustomheadretex",
       "message": "opcodes-948.txt name `if_setcustomheadretex` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_setenabled",
-      "message": "opcodes-948.txt name `if_setenabled` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_setfeedbackmode",
-      "message": "opcodes-948.txt name `if_setfeedbackmode` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -9809,12 +9670,6 @@
       "severity": "info",
       "name": "if_setobject_wearcol_long",
       "message": "opcodes-948.txt name `if_setobject_wearcol_long` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "if_setonbuttonclick",
-      "message": "opcodes-948.txt name `if_setonbuttonclick` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -10469,12 +10324,6 @@
       "severity": "info",
       "name": "stylesheet_get_parent_id",
       "message": "opcodes-948.txt name `stylesheet_get_parent_id` unmatched in registry (likely new 948 command)"
-    },
-    {
-      "check": "C6b",
-      "severity": "info",
-      "name": "stylesheet_get_value",
-      "message": "opcodes-948.txt name `stylesheet_get_value` unmatched in registry (likely new 948 command)"
     },
     {
       "check": "C6b",
@@ -11433,6 +11282,34 @@
       "message": "registry name `field6563` has id_947 == null (removed/renamed in 947)"
     },
     {
+      "check": "C7",
+      "severity": "info",
+      "id_910": 2017,
+      "name": "cc_getdynamiclayer",
+      "message": "registry name `cc_getdynamiclayer` has id_947 == null (removed/renamed in 947)"
+    },
+    {
+      "check": "C7",
+      "severity": "info",
+      "id_910": 2019,
+      "name": "varreference_getvalue",
+      "message": "registry name `varreference_getvalue` has id_947 == null (removed/renamed in 947)"
+    },
+    {
+      "check": "C7",
+      "severity": "info",
+      "id_910": 2020,
+      "name": "grid_calculate_extent",
+      "message": "registry name `grid_calculate_extent` has id_947 == null (removed/renamed in 947)"
+    },
+    {
+      "check": "C7",
+      "severity": "info",
+      "id_910": 2021,
+      "name": "db_find_sort",
+      "message": "registry name `db_find_sort` has id_947 == null (removed/renamed in 947)"
+    },
+    {
       "check": "C7b",
       "severity": "info",
       "id_910": 79,
@@ -11825,6 +11702,40 @@
       "message": "registry name `field6563` has id_948 == null (removed/renamed in 948)"
     },
     {
+      "check": "C7b",
+      "severity": "info",
+      "id_910": 2017,
+      "name": "cc_getdynamiclayer",
+      "message": "registry name `cc_getdynamiclayer` has id_948 == null (removed/renamed in 948)"
+    },
+    {
+      "check": "C7b",
+      "severity": "info",
+      "id_910": 2019,
+      "name": "varreference_getvalue",
+      "message": "registry name `varreference_getvalue` has id_948 == null (removed/renamed in 948)"
+    },
+    {
+      "check": "C7b",
+      "severity": "info",
+      "id_910": 2020,
+      "name": "grid_calculate_extent",
+      "message": "registry name `grid_calculate_extent` has id_948 == null (removed/renamed in 948)"
+    },
+    {
+      "check": "C7b",
+      "severity": "info",
+      "id_910": 2021,
+      "name": "db_find_sort",
+      "message": "registry name `db_find_sort` has id_948 == null (removed/renamed in 948)"
+    },
+    {
+      "check": "C8",
+      "severity": "error",
+      "name": "if_getparentlayer",
+      "message": "duplicate name `if_getparentlayer` in opcodes-910.txt"
+    },
+    {
       "check": "C9",
       "severity": "info",
       "id_910": 79,
@@ -11853,78 +11764,6 @@
       "severity": "info",
       "id_910": 393,
       "message": "unassigned (fall-through) id 393"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1533,
-      "message": "id-range gap: id 1533 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1534,
-      "message": "id-range gap: id 1534 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1535,
-      "message": "id-range gap: id 1535 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1536,
-      "message": "id-range gap: id 1536 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1537,
-      "message": "id-range gap: id 1537 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1538,
-      "message": "id-range gap: id 1538 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1539,
-      "message": "id-range gap: id 1539 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1540,
-      "message": "id-range gap: id 1540 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1541,
-      "message": "id-range gap: id 1541 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1542,
-      "message": "id-range gap: id 1542 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1543,
-      "message": "id-range gap: id 1543 has no switch case"
-    },
-    {
-      "check": "C9",
-      "severity": "info",
-      "id_910": 1544,
-      "message": "id-range gap: id 1544 has no switch case"
     },
     {
       "check": "C9",

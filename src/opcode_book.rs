@@ -28,7 +28,7 @@ use crate::error::{Context, Result};
 use crate::packet::Packet;
 use crate::script::{script_header_geometry, skip_operand_bytes};
 use crate::{cache_bail as bail, js5};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -48,6 +48,311 @@ pub struct DeriveOpcodeBookOpts<'a> {
     pub out: &'a Path,
     /// Cache archive holding the clientscripts groups (12).
     pub archive: u32,
+}
+
+/// Options for importing a reclass-data `opcodes.d.ts` snapshot into this
+/// crate's `name,id` opcode-book format.
+pub struct ImportReclassOpcodeBookOpts<'a> {
+    /// `reclass-data/cs2-dumps/cs2/opcodes.d.ts`.
+    pub source: &'a Path,
+    /// Existing local books used to preserve this crate's command vocabulary.
+    pub reference_books: &'a [std::path::PathBuf],
+    /// Cache-derived books used only to fill opcode ids absent from reclass.
+    pub supplemental_books: &'a [std::path::PathBuf],
+    /// Output `opcodes-<build>.txt` path.
+    pub out: &'a Path,
+}
+
+/// Statistics from [`import_reclass`].
+pub struct ImportReclassOutcome {
+    pub rows: usize,
+    pub exact_names: usize,
+    pub normalized_names: usize,
+    pub aliased_names: usize,
+    pub new_names: usize,
+    pub supplemental: usize,
+}
+
+#[derive(Clone, Copy)]
+enum ImportedNameKind {
+    Exact,
+    Normalized,
+    Alias,
+    New,
+}
+
+/// Convert reclass-data's live opcode declarations into a local opcode book.
+///
+/// The scrambled ids are copied exactly from the source comments. Names are
+/// kept in this crate's established vocabulary when an exact, punctuation-only,
+/// or explicitly documented semantic alias exists; genuinely new commands keep
+/// the lower-cased reclass name. This lets the shared decoder continue to use
+/// one command model across 910, 948, and newer donor builds.
+pub fn import_reclass(opts: &ImportReclassOpcodeBookOpts<'_>) -> Result<ImportReclassOutcome> {
+    let source = fs::read_to_string(opts.source).with_context(|| {
+        format!(
+            "failed reading reclass opcode source {}",
+            opts.source.display()
+        )
+    })?;
+    let references = ReferenceNames::load(opts.reference_books)?;
+    let mut seen_names = HashSet::new();
+    let mut seen_opcodes = HashSet::new();
+    let mut book = String::from(
+        "// Generated from reclass-data cs2/opcodes.d.ts by import-reclass-opcode-book.\n\
+         // INPUT snapshot: command names are normalized to rs3-cache-rs vocabulary; ids are exact.\n",
+    );
+    let mut outcome = ImportReclassOutcome {
+        rows: 0,
+        exact_names: 0,
+        normalized_names: 0,
+        aliased_names: 0,
+        new_names: 0,
+        supplemental: 0,
+    };
+
+    for (line_number, raw) in source.lines().enumerate() {
+        let Some(declaration) = raw.trim().strip_prefix("declare function ") else {
+            continue;
+        };
+        let Some((_, mapping)) = raw.rsplit_once("// ") else {
+            continue;
+        };
+        let Some((scrambled_text, canonical_text)) = mapping.split_once(" -> ") else {
+            continue;
+        };
+        let name = declaration
+            .split_once('(')
+            .map(|(name, _)| name)
+            .with_context(|| {
+                format!(
+                    "reclass opcode declaration missing argument list on line {}",
+                    line_number + 1
+                )
+            })?;
+        let scrambled = scrambled_text.trim().parse::<u16>().with_context(|| {
+            format!(
+                "invalid reclass scrambled opcode on line {}: {}",
+                line_number + 1,
+                scrambled_text.trim()
+            )
+        })?;
+        let canonical = canonical_text.trim().parse::<u32>().with_context(|| {
+            format!(
+                "invalid reclass canonical opcode on line {}: {}",
+                line_number + 1,
+                canonical_text.trim()
+            )
+        })?;
+        let (mut local_name, mut kind) = references.local_name(name);
+
+        if seen_names.contains(&local_name) {
+            local_name = format!("{local_name}_canonical_{canonical}");
+            kind = ImportedNameKind::New;
+        }
+        if !seen_names.insert(local_name.clone()) {
+            bail!(
+                "duplicate imported opcode name `{local_name}` after canonical-id \
+                 disambiguation on line {}",
+                line_number + 1
+            );
+        }
+        if !seen_opcodes.insert(scrambled) {
+            bail!(
+                "duplicate imported scrambled opcode {scrambled} on line {}",
+                line_number + 1
+            );
+        }
+        book.push_str(&local_name);
+        book.push(',');
+        book.push_str(&scrambled.to_string());
+        book.push('\n');
+        outcome.rows += 1;
+        match kind {
+            ImportedNameKind::Exact => outcome.exact_names += 1,
+            ImportedNameKind::Normalized => outcome.normalized_names += 1,
+            ImportedNameKind::Alias => outcome.aliased_names += 1,
+            ImportedNameKind::New => outcome.new_names += 1,
+        }
+    }
+
+    for path in opts.supplemental_books {
+        let content = fs::read_to_string(path).with_context(|| {
+            format!("failed reading supplemental opcode book {}", path.display())
+        })?;
+        for (line_number, raw) in content.lines().enumerate() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with("//") {
+                continue;
+            }
+            let Some((name, opcode_text)) = line.rsplit_once(',') else {
+                continue;
+            };
+            let opcode = opcode_text.trim().parse::<u16>().with_context(|| {
+                format!(
+                    "invalid supplemental opcode on line {} of {}: {}",
+                    line_number + 1,
+                    path.display(),
+                    opcode_text.trim()
+                )
+            })?;
+            if seen_opcodes.contains(&opcode) {
+                continue;
+            }
+            let name = name.trim().to_string();
+            if !seen_names.insert(name.clone()) {
+                bail!(
+                    "supplemental opcode name `{name}` from {} is already assigned",
+                    path.display()
+                );
+            }
+            seen_opcodes.insert(opcode);
+            book.push_str(&name);
+            book.push(',');
+            book.push_str(&opcode.to_string());
+            book.push('\n');
+            outcome.rows += 1;
+            outcome.supplemental += 1;
+        }
+    }
+
+    if outcome.rows == 0 {
+        bail!(
+            "no `scrambled_id -> canonical_id` opcode declarations found in {}",
+            opts.source.display()
+        );
+    }
+    fs::write(opts.out, book)
+        .with_context(|| format!("failed writing imported opcode book {}", opts.out.display()))?;
+    eprintln!(
+        "wrote {} ({} entries: exact={} normalized={} aliases={} new={} supplemental={})",
+        opts.out.display(),
+        outcome.rows,
+        outcome.exact_names,
+        outcome.normalized_names,
+        outcome.aliased_names,
+        outcome.new_names,
+        outcome.supplemental
+    );
+    Ok(outcome)
+}
+
+struct ReferenceNames {
+    exact: HashSet<String>,
+    normalized: HashMap<String, Option<String>>,
+}
+
+impl ReferenceNames {
+    fn load(paths: &[std::path::PathBuf]) -> Result<Self> {
+        let mut exact = HashSet::new();
+        for path in paths {
+            let content = fs::read_to_string(path).with_context(|| {
+                format!("failed reading reference opcode book {}", path.display())
+            })?;
+            for raw in content.lines() {
+                let line = raw.trim();
+                if line.is_empty() || line.starts_with("//") {
+                    continue;
+                }
+                let Some((name, _)) = line.split_once(',') else {
+                    continue;
+                };
+                exact.insert(name.trim().to_ascii_lowercase());
+            }
+        }
+        let mut normalized = HashMap::<String, Option<String>>::new();
+        for name in &exact {
+            let key = normalize_opcode_name(name);
+            normalized
+                .entry(key)
+                .and_modify(|slot| {
+                    if slot.as_ref() != Some(name) {
+                        *slot = None;
+                    }
+                })
+                .or_insert_with(|| Some(name.clone()));
+        }
+        Ok(Self { exact, normalized })
+    }
+
+    fn local_name(&self, reclass_name: &str) -> (String, ImportedNameKind) {
+        let lower = reclass_name.to_ascii_lowercase();
+        if let Some(alias) = reclass_name_alias(&lower) {
+            return (alias.to_string(), ImportedNameKind::Alias);
+        }
+        if self.exact.contains(&lower) {
+            return (lower, ImportedNameKind::Exact);
+        }
+        if let Some(Some(name)) = self.normalized.get(&normalize_opcode_name(&lower)) {
+            return (name.clone(), ImportedNameKind::Normalized);
+        }
+        (lower, ImportedNameKind::New)
+    }
+}
+
+fn normalize_opcode_name(name: &str) -> String {
+    name.chars()
+        .filter(|character| *character != '_')
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+fn reclass_name_alias(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "pushlocalint" => "push_int_local",
+        "poplocalint" => "pop_int_local",
+        "pushlocalstring" => "push_string_local",
+        "poplocalstring" => "pop_string_local",
+        "pushlocallong" => "push_long_local",
+        "poplocallong" => "pop_long_local",
+        "pushconst" => "push_constant_string",
+        "push_array" => "push_array_int",
+        "pop_array" => "pop_array_int",
+        "popdiscardint" => "pop_int_discard",
+        "popdiscardstring" => "pop_string_discard",
+        "jump" => "branch",
+        "branch_eq" => "branch_equals",
+        "branch_lt" => "branch_less_than",
+        "branch_gt" => "branch_greater_than",
+        "branch_lteq" => "branch_less_than_or_equals",
+        "branch_gteq" => "branch_greater_than_or_equals",
+        "branch_eq_long" => "long_branch_equals",
+        "branch_not_long" => "long_branch_not",
+        "branch_lt_long" => "long_branch_less_than",
+        "branch_gt_long" => "long_branch_greater_than",
+        "branch_lteq_long" => "long_branch_less_than_or_equals",
+        "branch_gteq_long" => "long_branch_greater_than_or_equals",
+        "gosub" => "gosub_with_params",
+        "strconcat" => "append",
+        "plus" => "add",
+        "minus" => "sub",
+        "intmul" => "multiply",
+        "intdiv" => "divide",
+        "strcmp" => "compare",
+        "inttostring" => "tostring",
+        "printmessage" => "mes",
+        "enum_getvalue" => "enum",
+        "enum_getstring" => "enum_string",
+        "item_getparam" => "oc_param",
+        "npc_getparam" => "nc_param",
+        "lc_getparam" => "lc_param",
+        "struct_getparam" => "struct_param",
+        "quest_getparam" => "quest_param",
+        "mec_getparam" => "mec_param",
+        "dbrow_getfield" => "db_getfield",
+        "dbrow_findnext" => "db_findnext",
+        "add_long" => "long_add",
+        "sub_long" => "long_sub",
+        "multiply_long" => "long_multiply",
+        "divide_long" => "long_divide",
+        "modulo_long" => "long_modulo",
+        "max_long" => "long_max",
+        "min_long" => "long_min",
+        "scale_long" => "long_scale",
+        "unpack_long" => "long_unpack",
+        "steam_setachivement" => "steam_setachievement",
+        _ => return None,
+    })
 }
 
 /// Derive the NEW book and write it to `opts.out`. Returns the exact bytes
@@ -226,7 +531,7 @@ fn load_old_book(path: &Path) -> Result<(Vec<String>, HashMap<u16, String>)> {
     let mut old_by_op = HashMap::new();
     for raw in content.lines() {
         let line = raw.trim();
-        if line.is_empty() || !line.contains(',') {
+        if line.is_empty() || line.starts_with("//") || !line.contains(',') {
             continue;
         }
         let (name, op_text) = line
@@ -413,6 +718,65 @@ fn resolve(votes: &HashMap<String, OrderedCounter>, command_order: &[String]) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tempfile::tempdir;
+
+    #[test]
+    fn old_book_loader_ignores_comment_headers() {
+        let dir = tempdir().expect("temporary directory");
+        let path = dir.path().join("opcodes.txt");
+        fs::write(
+            &path,
+            "// name,id — canonical command names.\n\nfirst,7\nsecond,9\n",
+        )
+        .expect("write opcode fixture");
+
+        let (order, by_op) = load_old_book(&path).expect("load commented opcode book");
+
+        assert_eq!(order, ["first", "second"]);
+        assert_eq!(by_op.get(&7).map(String::as_str), Some("first"));
+        assert_eq!(by_op.get(&9).map(String::as_str), Some("second"));
+    }
+
+    #[test]
+    fn reclass_import_preserves_local_names_and_new_commands() {
+        let dir = tempdir().expect("temporary directory");
+        let source = dir.path().join("opcodes.d.ts");
+        let reference = dir.path().join("reference.txt");
+        let supplemental = dir.path().join("derived.txt");
+        let output = dir.path().join("opcodes-949.txt");
+        fs::write(
+            &source,
+            "declare function pushlocalint(): number; // 1656 -> 33\n\
+             declare function IF_GETTEXT(): string; // 483 -> 2602\n\
+             declare function IF_GETTEXT(): string; // 484 -> 12602\n\
+             declare function NEW_COMMAND(): void; // 77 -> 12000\n",
+        )
+        .expect("write reclass fixture");
+        fs::write(&reference, "push_int_local,1\nif_gettext,2\n").expect("write reference fixture");
+        fs::write(&supplemental, "return,1962\nwrong_for_known_id,483\n")
+            .expect("write supplemental fixture");
+
+        let outcome = import_reclass(&ImportReclassOpcodeBookOpts {
+            source: &source,
+            reference_books: &[reference],
+            supplemental_books: &[supplemental],
+            out: &output,
+        })
+        .expect("import reclass opcode fixture");
+        let imported = fs::read_to_string(output).expect("read imported fixture");
+
+        assert_eq!(outcome.rows, 5);
+        assert_eq!(outcome.aliased_names, 1);
+        assert_eq!(outcome.exact_names, 1);
+        assert_eq!(outcome.new_names, 2);
+        assert_eq!(outcome.supplemental, 1);
+        assert!(imported.contains("push_int_local,1656\n"));
+        assert!(imported.contains("if_gettext,483\n"));
+        assert!(imported.contains("if_gettext_canonical_12602,484\n"));
+        assert!(imported.contains("new_command,77\n"));
+        assert!(imported.contains("return,1962\n"));
+        assert!(!imported.contains("wrong_for_known_id"));
+    }
 
     #[test]
     fn ordered_counter_breaks_ties_by_first_seen() {

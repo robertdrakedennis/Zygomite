@@ -259,9 +259,9 @@ pub enum Command {
         sample_models: bool,
         #[arg(long)]
         skip_audio: bool,
-        /// Continue maps export when individual map square decodes fail.
+        /// Continue export when individual chunk-instance groups fail to decode.
         #[arg(long)]
-        best_effort_maps: bool,
+        best_effort_chunk_instances: bool,
         #[arg(long)]
         max_audio_files: Option<usize>,
     },
@@ -715,6 +715,29 @@ pub enum Command {
         #[arg(long, default_value_t = 12)]
         archive: u32,
     },
+    /// Import a reclass-data live `opcodes.d.ts` snapshot into this crate's
+    /// `name,id` opcode-book format.
+    ///
+    /// Scrambled ids are copied exactly. Command names are normalized against
+    /// existing local books so decoding, dependency extraction, and transpiling
+    /// continue to share one Rust command vocabulary across cache revisions.
+    #[command(name = "import-reclass-opcode-book")]
+    ImportReclassOpcodeBook {
+        /// Path to `reclass-data/cs2-dumps/cs2/opcodes.d.ts`.
+        #[arg(long)]
+        source: PathBuf,
+        /// Existing local opcode books used for name normalization (repeatable).
+        /// Defaults to `opcodes-948.txt` and `opcodes-unscrambled.txt`.
+        #[arg(long)]
+        reference_book: Vec<PathBuf>,
+        /// Cache-derived opcode books used only to fill ids omitted by reclass
+        /// (for example language constructs such as `return` and `switch`).
+        #[arg(long)]
+        supplemental_book: Vec<PathBuf>,
+        /// Output `opcodes-<build>.txt` path.
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Dump config text files (config/dump.{type}) for `CacheOverlay` compatibility.
     #[command(name = "dump-configs")]
     DumpConfigs {
@@ -735,19 +758,6 @@ pub enum Command {
     /// Verify all mapsquare groups decode from the raw-flat map archive.
     #[command(name = "verify-map-archive")]
     VerifyMapArchive,
-    /// Build the RS clip-flag collision grid for one map square (NXT model).
-    #[command(name = "build-collision")]
-    BuildCollision {
-        /// Map-square X coordinate (region X, 0..127).
-        #[arg(long = "map-x")]
-        map_x: u32,
-        /// Map-square Z coordinate (region Z, 0..255).
-        #[arg(long = "map-z")]
-        map_z: u32,
-        /// Write per-level flag grids as JSON to this file (default: summary to stdout).
-        #[arg(long)]
-        out: Option<PathBuf>,
-    },
     /// Build canonical overlay plan JSON for Bun cacheoverlay wrapper.
     #[command(name = "overlay-plan")]
     OverlayPlan {
@@ -1480,6 +1490,30 @@ pub fn run(cli: Cli) -> Result<()> {
         })?;
         return Ok(());
     }
+    if let Command::ImportReclassOpcodeBook {
+        source,
+        reference_book,
+        supplemental_book,
+        out,
+    } = &cli.command
+    {
+        let default_references = [
+            cli.data_dir.join("opcodes-948.txt"),
+            cli.data_dir.join("opcodes-unscrambled.txt"),
+        ];
+        let references = if reference_book.is_empty() {
+            default_references.as_slice()
+        } else {
+            reference_book.as_slice()
+        };
+        crate::opcode_book::import_reclass(&crate::opcode_book::ImportReclassOpcodeBookOpts {
+            source,
+            reference_books: references,
+            supplemental_books: supplemental_book,
+            out,
+        })?;
+        return Ok(());
+    }
     if let Command::AssembleScriptBatch { manifest, out_dir } = &cli.command {
         return crate::commands::assemble::run_batch(
             &cli.data_dir,
@@ -1847,7 +1881,7 @@ pub fn run(cli: Cli) -> Result<()> {
             out_dir,
             sample_models,
             skip_audio,
-            best_effort_maps,
+            best_effort_chunk_instances,
             max_audio_files,
         } => crate::commands::unpack::run(
             &ctx,
@@ -1855,7 +1889,7 @@ pub fn run(cli: Cli) -> Result<()> {
                 out_dir,
                 sample_models,
                 skip_audio,
-                best_effort_maps,
+                best_effort_chunk_instances,
                 max_audio_files,
             },
         ),
@@ -2072,6 +2106,9 @@ pub fn run(cli: Cli) -> Result<()> {
         Command::SurveyPayloads { .. } => unreachable!("handled before cache open"),
         Command::ExtractStackEffects { .. } => unreachable!("handled before cache open"),
         Command::DeriveOpcodeBook { .. } => unreachable!("handled before cache open"),
+        Command::ImportReclassOpcodeBook { .. } => {
+            unreachable!("handled before cache open")
+        }
         Command::GenerateCs2Data { .. } => unreachable!("handled before cache open"),
         Command::Cs2Coverage { .. } => unreachable!("handled before cache open"),
         Command::GenerateTsIds { .. } => unreachable!("handled before cache open"),
@@ -2093,10 +2130,6 @@ pub fn run(cli: Cli) -> Result<()> {
             )
         }
         Command::VerifyMapArchive => crate::commands::verify_map::run(&ctx),
-        Command::BuildCollision { map_x, map_z, out } => crate::commands::build_collision::run(
-            &ctx,
-            crate::commands::build_collision::BuildCollisionOpts { map_x, map_z, out },
-        ),
         Command::OverlayPlan { .. } => unreachable!("handled before cache open"),
     }
 }

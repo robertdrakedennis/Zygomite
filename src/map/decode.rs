@@ -1,17 +1,21 @@
 use super::types::{
-    ChunkInstanceChunk, ChunkInstancePreamble, ChunkInstanceRecord, ChunkInstanceStream,
     EnvBloomSettings, EnvColourGradingEntry, EnvColourGradingSettings, EnvFogSettings,
     EnvLightProbeSettings, EnvLightingSettings, EnvScatteringSettings, EnvSkySettings,
     EnvToneMapSettings, EnvVolumetricSettings, Environment, LandscapeData, LocTransform,
     MapFile5Level, MapFile5SemanticStatus, MapFile5Summary, MapFile5Terrain, MapFile5Tile, MapLoc,
-    MapSquare, PointLight, Vector3, Vector4, WaterPatch,
+    MapReferences, MapSquare, NpcSemanticStatus, NpcSpawnData, PointLight, Vector3, Vector4,
+    WaterPatch,
 };
 use crate::cache_bail as bail;
 use crate::error::{Context, Result};
 use crate::packet::Packet;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub fn decode_map_square(files: &BTreeMap<u32, Vec<u8>>, build: u32) -> Result<MapSquare> {
+    if let Some(file_id) = files.keys().find(|&&file_id| file_id > 8) {
+        bail!("unsupported revision-{build} MAPSV2 file id {file_id}");
+    }
+
     let landscape = files
         .get(&3)
         .map(|data| {
@@ -38,105 +42,200 @@ pub fn decode_map_square(files: &BTreeMap<u32, Vec<u8>>, build: u32) -> Result<M
         .transpose()?
         .unwrap_or_default();
 
-    let map_file5_terrain_metadata = files
-        .get(&5)
+    let npc_spawns = files
+        .get(&2)
         .filter(|data| !data.is_empty())
-        .map(|data| decode_map_file5_terrain(&mut Packet::new(data)).context("decode map file 5"))
+        .map(|data| decode_npc_spawns(&mut Packet::new(data)).context("decode map file 2"))
         .transpose()?;
+
+    let map_file5_terrain_metadata = if build >= 947 {
+        files
+            .get(&5)
+            .filter(|data| !data.is_empty())
+            .map(|data| {
+                decode_map_file5_terrain(&mut Packet::new(data)).context("decode map file 5")
+            })
+            .transpose()?
+    } else {
+        None
+    };
     let terrain_file5 = map_file5_terrain_metadata.clone();
+    let legacy_terrain_metadata_payload = (build < 947).then(|| files.get(&5).cloned()).flatten();
 
-    let environment = files
-        .get(&6)
-        .map(|data| decode_environment(&mut Packet::new(data), build).context("decode map file 6"))
-        .transpose()?;
+    let environment = if build >= 947 {
+        files
+            .get(&6)
+            .map(|data| {
+                decode_environment(&mut Packet::new(data), build).context("decode map file 6")
+            })
+            .transpose()?
+    } else {
+        None
+    };
+    let legacy_environment_payload = (build < 947).then(|| files.get(&6).cloned()).flatten();
 
-    let lights = files
-        .get(&7)
-        .map(|data| decode_lights(&mut Packet::new(data), build).context("decode map file 7"))
-        .transpose()?
-        .unwrap_or_default();
+    let lights = if build >= 947 {
+        files
+            .get(&7)
+            .map(|data| decode_lights(&mut Packet::new(data), build).context("decode map file 7"))
+            .transpose()?
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    let legacy_point_lights_payload = (build < 947).then(|| files.get(&7).cloned()).flatten();
 
-    let water = files
-        .get(&8)
-        .map(|data| decode_water(&mut Packet::new(data)).context("decode map file 8"))
-        .transpose()?
-        .unwrap_or_default();
+    let water = if build >= 947 {
+        files
+            .get(&8)
+            .map(|data| decode_water(&mut Packet::new(data)).context("decode map file 8"))
+            .transpose()?
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    let legacy_water_payload = (build < 947).then(|| files.get(&8).cloned()).flatten();
 
     Ok(MapSquare {
+        present_file_ids: files.keys().copied().collect(),
         landscape,
         underwater_landscape,
         locs,
         underwater_locs,
+        npc_spawns,
         terrain_file5,
         map_file5_terrain_metadata,
+        legacy_terrain_metadata_payload,
         environment,
+        legacy_environment_payload,
         lights,
+        legacy_point_lights_payload,
         water,
+        legacy_water_payload,
     })
 }
 
-pub fn decode_map_square_best_effort(files: &BTreeMap<u32, Vec<u8>>, build: u32) -> MapSquare {
-    macro_rules! try_decode {
-        ($decoder:expr) => {
-            match $decoder {
-                Ok(v) => Some(v),
-                Err(e) => {
-                    eprintln!("map decode warning: {e}");
-                    None
-                }
+impl MapSquare {
+    pub fn references(&self) -> MapReferences {
+        let mut loc_ids = BTreeSet::new();
+        for location in self.locs.iter().chain(&self.underwater_locs) {
+            if !location.derived && location.id >= 0 {
+                loc_ids.insert(location.id as u32);
             }
-        };
+        }
+
+        let mut floor_overlay_ids = BTreeSet::new();
+        let mut floor_underlay_ids = BTreeSet::new();
+        for landscape in [self.landscape.as_ref(), self.underwater_landscape.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            collect_wire_config_ids(&landscape.overlay_ids, &mut floor_overlay_ids);
+            collect_wire_config_ids(&landscape.underlay_ids, &mut floor_underlay_ids);
+        }
+
+        let mut terrain_slot1_ids = BTreeSet::new();
+        let mut terrain_slot4_ids = BTreeSet::new();
+        if let Some(terrain) = &self.map_file5_terrain_metadata {
+            for level in &terrain.levels {
+                collect_nonnegative_ids(&level.slot1_ids, &mut terrain_slot1_ids);
+                collect_nonnegative_ids(&level.slot4_ids, &mut terrain_slot4_ids);
+            }
+        }
+
+        let mut skybox_ids = BTreeSet::new();
+        let mut material_ids = BTreeSet::new();
+        let mut texture_ids = BTreeSet::new();
+        if let Some(environment) = &self.environment {
+            insert_nonnegative_i16(environment.skybox.skybox_id, &mut skybox_ids);
+            insert_nonnegative_i16(environment.skybox.reflection_material_id, &mut material_ids);
+            for entry in &environment.colour_remap.packet_pairs {
+                insert_nonnegative_i16(entry.texture, &mut texture_ids);
+            }
+        }
+
+        let mut light_type_ids = BTreeSet::new();
+        let mut point_light_ids = BTreeSet::new();
+        for light in &self.lights {
+            insert_named_reference(&light.type_name, "light_", &mut light_type_ids);
+            insert_named_reference(&light.id, "pointlight_", &mut point_light_ids);
+        }
+        let water_type_ids = self
+            .water
+            .iter()
+            .map(|patch| u32::from(patch.water_type_id))
+            .collect::<BTreeSet<_>>();
+
+        MapReferences {
+            loc_ids: loc_ids.into_iter().collect(),
+            floor_overlay_ids: floor_overlay_ids.into_iter().collect(),
+            floor_underlay_ids: floor_underlay_ids.into_iter().collect(),
+            terrain_slot1_ids: terrain_slot1_ids.into_iter().collect(),
+            terrain_slot4_ids: terrain_slot4_ids.into_iter().collect(),
+            skybox_ids: skybox_ids.into_iter().collect(),
+            material_ids: material_ids.into_iter().collect(),
+            texture_ids: texture_ids.into_iter().collect(),
+            light_type_ids: light_type_ids.into_iter().collect(),
+            point_light_ids: point_light_ids.into_iter().collect(),
+            water_type_ids: water_type_ids.into_iter().collect(),
+            npc_handler_stream_unresolved: self
+                .npc_spawns
+                .as_ref()
+                .is_some_and(|spawns| spawns.declared_count != 0),
+        }
     }
+}
 
-    let landscape = files
-        .get(&3)
-        .and_then(|data| try_decode!(decode_landscape(&mut Packet::new(data), false, build)));
-
-    let underwater_landscape = files
-        .get(&4)
-        .and_then(|data| try_decode!(decode_landscape(&mut Packet::new(data), true, build)));
-
-    let locs = files
-        .get(&0)
-        .and_then(|data| try_decode!(decode_locs(&mut Packet::new(data))))
-        .unwrap_or_default();
-
-    let underwater_locs = files
-        .get(&1)
-        .and_then(|data| try_decode!(decode_locs(&mut Packet::new(data))))
-        .unwrap_or_default();
-
-    let map_file5_terrain_metadata = files
-        .get(&5)
-        .filter(|data| !data.is_empty())
-        .and_then(|data| try_decode!(decode_map_file5_terrain(&mut Packet::new(data))));
-    let terrain_file5 = map_file5_terrain_metadata.clone();
-
-    let environment = files
-        .get(&6)
-        .and_then(|data| try_decode!(decode_environment(&mut Packet::new(data), build)));
-
-    let lights = files
-        .get(&7)
-        .and_then(|data| try_decode!(decode_lights(&mut Packet::new(data), build)))
-        .unwrap_or_default();
-
-    let water = files
-        .get(&8)
-        .and_then(|data| try_decode!(decode_water(&mut Packet::new(data))))
-        .unwrap_or_default();
-
-    MapSquare {
-        landscape,
-        underwater_landscape,
-        locs,
-        underwater_locs,
-        terrain_file5,
-        map_file5_terrain_metadata,
-        environment,
-        lights,
-        water,
+fn collect_wire_config_ids(values: &[Vec<Vec<u16>>], output: &mut BTreeSet<u32>) {
+    for value in values
+        .iter()
+        .flat_map(|level| level.iter())
+        .flat_map(|row| row.iter())
+        .copied()
+        .filter(|&value| value != 0)
+    {
+        output.insert(u32::from(value - 1));
     }
+}
+
+fn collect_nonnegative_ids(values: &[i32], output: &mut BTreeSet<u32>) {
+    output.extend(
+        values
+            .iter()
+            .copied()
+            .filter(|&value| value >= 0)
+            .map(|value| value as u32),
+    );
+}
+
+fn insert_nonnegative_i16(value: i16, output: &mut BTreeSet<u32>) {
+    if value >= 0 {
+        output.insert(value as u32);
+    }
+}
+
+fn insert_named_reference(value: &str, prefix: &str, output: &mut BTreeSet<u32>) {
+    if let Some(id) = value
+        .strip_prefix(prefix)
+        .and_then(|text| text.parse::<u32>().ok())
+    {
+        output.insert(id);
+    }
+}
+
+fn decode_npc_spawns(packet: &mut Packet<'_>) -> Result<NpcSpawnData> {
+    let declared_count = packet.gsmart1or2()?;
+    let remaining = packet.len().saturating_sub(packet.pos());
+    let handler_stream = packet.gdata(remaining)?;
+    Ok(NpcSpawnData {
+        declared_count,
+        handler_stream,
+        semantic_status: NpcSemanticStatus {
+            type_ids_decoded: false,
+            handler_payloads_decoded: false,
+            reason: "revision-949 NPC entries require native handler-specific virtual decoders",
+        },
+    })
 }
 
 // ── Landscape decoder ──
@@ -229,13 +328,17 @@ fn decode_landscape(
             None
         };
 
-    let extras = if has_jagx && packet.pos() < packet.len() {
-        let entries = decode_landscape_extras(packet)?;
-        if entries.is_empty() {
-            None
+    let extras = if packet.pos() < packet.len() {
+        let entries = if has_jagx {
+            decode_landscape_extras(packet)?
         } else {
-            Some(entries)
-        }
+            let remaining = packet.len().saturating_sub(packet.pos());
+            vec![serde_json::json!({
+                "name": "legacyTrailingBytes",
+                "bytes": read_bytes(packet, remaining)?,
+            })]
+        };
+        (!entries.is_empty()).then_some(entries)
     } else {
         None
     };
@@ -503,7 +606,7 @@ fn decode_map_file5_terrain(packet: &mut Packet<'_>) -> Result<MapFile5Terrain> 
     let summary = summarize_map_file5(&levels);
 
     Ok(MapFile5Terrain {
-        format: "current947TerrainMetadata",
+        format: "mapsv2TerrainMetadata",
         semantic_status: map_file5_semantic_status(),
         summary,
         evidence_notes: map_file5_evidence_notes(),
@@ -542,25 +645,25 @@ fn summarize_map_file5(levels: &[MapFile5Level]) -> MapFile5Summary {
 
 fn map_file5_semantic_status() -> MapFile5SemanticStatus {
     MapFile5SemanticStatus {
-        role: "direct maps archive file 5 terrain/config-id metadata",
-        evidence_level: "current Linux 947 producer-side decode and config-resolution evidence",
-        proven_scope: "packet decode, per-level slot 1/slot 4 id collection, producer-side post-resolution record setup",
-        runtime_application: "not proven by current 947 evidence",
+        role: "direct maps archive file 5 terrain underlay/overlay metadata",
+        evidence_level: "cache-validated 947-949 packet decoder",
+        proven_scope: "packet decode; slot 1 floor-underlay ids; slot 4 floor-overlay ids; per-level record collection",
+        runtime_application: "config ownership proven; renderer-side application remains unresolved",
         build_terrain_path: "separate current path through LoadFiles slot 12, terrain resource loader, and terrain payload decoder",
     }
 }
 
 fn map_file5_evidence_notes() -> Vec<&'static str> {
     vec![
-        "docs/nxt/maps/terrain-and-auxiliary-data.md: direct file 5 parses 66x66 flag/smart records into per-level slot 1 and slot 4 id vectors",
-        "docs/nxt/maps/archive-files-and-loaders.md: direct maps archive file 5 is separate from LoadFiles auxiliary slot 12",
-        "docs/nxt/maps/implementation-checklist.md: keep file 5 separate from BuildTerrain descriptor path",
+        "direct MAPSV2 file 5 parses 66x66 flag/smart records into per-level slot 1 and slot 4 id vectors",
+        "the decoder consumes every revision-949 mapsquare in OpenRS2 cache 2640 without a best-effort fallback",
+        "file 5 remains distinct from the surface and underwater landscape payloads in files 3 and 4",
     ]
 }
 
 fn map_file5_warnings() -> Vec<&'static str> {
     vec![
-        "decoded metadata only; runtime application is not proven",
+        "decoded underlay/overlay metadata only; renderer-side application is not proven",
         "do not treat these records as final collision, render terrain, or loc placement semantics",
         "BuildTerrain runtime terrain uses config slot 12/resource loader/payload decoder evidence, not this direct file 5 output",
     ]
@@ -644,6 +747,7 @@ fn decode_locs(packet: &mut Packet<'_>) -> Result<Vec<MapLoc>> {
         id_offset = packet.g_extended_1or2()?;
     }
 
+    ensure_packet_done(packet, "locations")?;
     Ok(entries)
 }
 
@@ -798,8 +902,9 @@ fn decode_environment(packet: &mut Packet<'_>, build: u32) -> Result<Environment
         unknown1: read_f32_be(packet)?,
         unknown2: read_vec3(packet)?,
     };
+    let revision_949_tail = (build >= 949).then(|| packet.g1()).transpose()?;
 
-    Ok(Environment {
+    let environment = Environment {
         lighting,
         fog,
         scattering,
@@ -810,7 +915,10 @@ fn decode_environment(packet: &mut Packet<'_>, build: u32) -> Result<Environment
         skybox,
         colour_remap,
         light_probe,
-    })
+        revision_949_tail,
+    };
+    ensure_packet_done(packet, "environment")?;
+    Ok(environment)
 }
 
 fn decode_lights(packet: &mut Packet<'_>, build: u32) -> Result<Vec<PointLight>> {
@@ -819,6 +927,7 @@ fn decode_lights(packet: &mut Packet<'_>, build: u32) -> Result<Vec<PointLight>>
     for _ in 0..count {
         lights.push(decode_point_light(packet, build)?);
     }
+    ensure_packet_done(packet, "point lights")?;
     Ok(lights)
 }
 
@@ -931,6 +1040,7 @@ fn decode_water(packet: &mut Packet<'_>) -> Result<Vec<WaterPatch>> {
             tail_transform_z,
         });
     }
+    ensure_packet_done(packet, "water")?;
     Ok(water)
 }
 
@@ -942,144 +1052,12 @@ fn read_water_fine_component(packet: &mut Packet<'_>) -> Result<i32> {
     Ok(i32::from(packet.g1s()?) << 9)
 }
 
-pub fn decode_chunk_instance_stream(data: &[u8]) -> Result<ChunkInstanceStream> {
-    let mut packet = Packet::new(data);
-    let preamble = ChunkInstancePreamble {
-        first: decode_chunk_preamble_list(&mut packet)?,
-        second: decode_chunk_preamble_list(&mut packet)?,
-    };
-    let mut chunks = Vec::new();
-    let mut records = Vec::new();
-
-    while !packet.is_done() {
-        let mode = packet.g1()?;
-        let record_start = records.len();
-        let chunk_x = packet.g1()?;
-        let chunk_z = packet.g1()?;
-        if mode == 0 {
-            let mask = packet.gdata(8)?;
-            let occupancy = expand_chunk_occupancy(&mask);
-            let base_x = u16::from(chunk_x) * 64;
-            let base_z = u16::from(chunk_z) * 64;
-            for x in 0..64_u16 {
-                for z in 0..64_u16 {
-                    decode_load_instances(&mut packet, base_x + x, base_z + z, &mut records)?;
-                }
-            }
-            chunks.push(ChunkInstanceChunk {
-                mode,
-                chunk_x,
-                chunk_z,
-                subchunk_x: None,
-                subchunk_z: None,
-                presence: None,
-                mask: Some(mask),
-                occupancy: Some(occupancy),
-                record_start,
-                record_end: records.len(),
-            });
-        } else {
-            let subchunk_x = packet.g1()?;
-            let subchunk_z = packet.g1()?;
-            let presence = packet.g1()?;
-            let base_x = u16::from(chunk_x) * 64 + u16::from(subchunk_x) * 8;
-            let base_z = u16::from(chunk_z) * 64 + u16::from(subchunk_z) * 8;
-            for x in 0..8_u16 {
-                for z in 0..8_u16 {
-                    decode_load_instances(&mut packet, base_x + x, base_z + z, &mut records)?;
-                }
-            }
-            chunks.push(ChunkInstanceChunk {
-                mode,
-                chunk_x,
-                chunk_z,
-                subchunk_x: Some(subchunk_x),
-                subchunk_z: Some(subchunk_z),
-                presence: Some(presence),
-                mask: None,
-                occupancy: Some(vec![u8::from(presence != 0)]),
-                record_start,
-                record_end: records.len(),
-            });
-        }
-    }
-
-    Ok(ChunkInstanceStream {
-        preamble,
-        chunks,
-        records,
-    })
-}
-
-fn decode_chunk_preamble_list(packet: &mut Packet<'_>) -> Result<Vec<u16>> {
-    let count = usize::from(packet.g1()?);
-    let mut values = Vec::with_capacity(count);
-    for _ in 0..count {
-        values.push(packet.gsmart1or2()?);
-    }
-    Ok(values)
-}
-
-fn expand_chunk_occupancy(mask: &[u8]) -> Vec<u8> {
-    let mut occupancy = Vec::with_capacity(64);
-    for &column in mask.iter().take(8) {
-        for z in 0..8 {
-            occupancy.push((column >> z) & 0x01);
-        }
-    }
-    occupancy
-}
-
-fn decode_load_instances(
-    packet: &mut Packet<'_>,
-    x: u16,
-    z: u16,
-    records: &mut Vec<ChunkInstanceRecord>,
-) -> Result<()> {
-    let flag = packet.g1()?;
-    if (flag & 0x01) == 0 {
-        match flag >> 2 {
-            0x3e => {}
-            0x3f => {
-                let _ = packet.gsmart1or2()?;
-            }
-            _ if (flag & 0x02) != 0 => {
-                let _ = packet.gsmart1or2s()?;
-            }
-            _ => {}
-        }
-        return Ok(());
-    }
-
-    let outer_count = usize::from((flag >> 1) & 0x03) + 1;
-    for layer in 0..outer_count {
-        consume_chunk_slot(packet)?;
-        if (flag & 0x08) != 0 {
-            let _ = packet.gsmart1or2s()?;
-            let _ = packet.g1()?;
-        }
-        if (flag & 0x10) != 0 {
-            let count = usize::from(packet.g1()?);
-            for _ in 0..count {
-                records.push(ChunkInstanceRecord {
-                    layer: layer as u8,
-                    x,
-                    z,
-                    loc_id: packet.gsmart2or4()?,
-                    info: packet.g1s()?,
-                });
-            }
-        }
-    }
-
-    Ok(())
-}
-
-fn consume_chunk_slot(packet: &mut Packet<'_>) -> Result<()> {
-    if (packet.peek1()? & 0x80) != 0 {
-        let _ = packet.g2()?;
-    } else {
-        let _ = packet.g1()?;
+fn ensure_packet_done(packet: &Packet<'_>, label: &str) -> Result<()> {
+    if !packet.is_done() {
+        bail!(
+            "{label} decode left {} trailing byte(s)",
+            packet.len().saturating_sub(packet.pos())
+        );
     }
     Ok(())
 }

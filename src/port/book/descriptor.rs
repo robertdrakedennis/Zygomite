@@ -123,7 +123,7 @@ pub struct Capabilities {
     /// The `cc_radiogroup_*` opcode family (component type 22 + `addoption` /
     /// `setoptionselected`). True on 910 since 2026-06-20: the client decodes,
     /// renders, and runs the type-22 radiogroup, so the multi-focus selector ports
-    /// natively (see reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md).
+    /// natively.
     pub cc_radiogroup: bool,
     /// Whether the cc-model addresses subcomponents by a sparse data id (true) or
     /// requires dense ids (false). Post the 2026-06-13 client change this is
@@ -173,19 +173,17 @@ pub struct InterfaceCaps {
     /// handles (910: 9; 948: 11). Transcoded components are written at the target's
     /// version.
     pub wire_version: u8,
-    /// The numeric component `type` ids the build has a decode body for. The 910
-    /// decoder implements only the primitives {0,3,4,5,6,9}; the 948 donor also has
-    /// the composite-widget bodies.
+    /// The numeric component `type` ids the build has a decode body for.
     pub body_types: &'static [u8],
 }
 
 impl InterfaceCaps {
-    /// The 910 base: wire version 9, primitive component bodies only (the set
-    /// `Component.decode` has a case for — mirrors
+    /// The 910 base: wire version 9, with every static body currently implemented
+    /// by `Component.decode` (mirrors
     /// [`crate::interface::transcode::TYPES_910_HAS_BODY`]).
     pub const BASE_910: Self = Self {
         wire_version: 9,
-        body_types: &[0, 3, 4, 5, 6, 9],
+        body_types: &[0, 3, 4, 5, 6, 9, 10, 11, 12, 13, 15, 16, 26],
     };
     /// The 948 donor: wire version 11, every component type (primitives + the
     /// composite widgets button/panel/check/input/grid/list/crmview).
@@ -198,7 +196,7 @@ impl InterfaceCaps {
 /// A build's complete typed descriptor: opcode table, stack effects, db-field
 /// packing, and capability flags.
 pub struct BuildDescriptor {
-    /// The build number (910 or 948).
+    /// The build number (910, 948, or 949).
     pub build: u32,
     /// The opcode table (`name ↔ id`, large-operand flags, alias map).
     pub opcodes: OpcodeBook,
@@ -214,9 +212,9 @@ pub struct BuildDescriptor {
 }
 
 impl BuildDescriptor {
-    /// Build the descriptor for build 910 or 948 from the crate's `data/` dir.
+    /// Build the descriptor for build 910, 948, or 949 from the crate's `data/` dir.
     pub fn load(data_dir: &Path, build: u32) -> Result<Self> {
-        let opcodes = OpcodeBook::load(data_dir, build, u32::from(build == 948))
+        let opcodes = OpcodeBook::load(data_dir, build, u32::from(build >= 948))
             .with_context(|| format!("load opcode book for build {build}"))?;
         let stack = load_stack_effects(data_dir)?;
         let (db_packing, capabilities, interface_caps) = match build {
@@ -225,13 +223,15 @@ impl BuildDescriptor {
                 Capabilities::BASE_910,
                 InterfaceCaps::BASE_910,
             ),
-            948 => (
+            948 | 949 => (
                 DbFieldPacking::DONOR_948,
                 Capabilities::DONOR_948,
                 InterfaceCaps::DONOR_948,
             ),
             other => {
-                crate::cache_bail!("BuildDescriptor only supports builds 910 and 948, got {other}")
+                crate::cache_bail!(
+                    "BuildDescriptor only supports builds 910, 948, and 949, got {other}"
+                )
             }
         };
         Ok(Self {

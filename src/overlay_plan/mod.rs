@@ -25,7 +25,7 @@ use plan_output::{OverlayBlockedIssue, OverlayWarning};
 #[cfg(test)]
 use refs::{RefGraphRepository, SemanticRefKey};
 
-pub const OVERLAY_PLAN_VERSION: u32 = 2;
+pub const OVERLAY_PLAN_VERSION: u32 = 8;
 
 const MAX_PLAN_WARNINGS: usize = 2048;
 const MAX_EDGE_SAMPLES: usize = 256;
@@ -67,8 +67,8 @@ pub fn run_overlay_plan_command(options: OverlayPlanCommandOptions<'_>) -> Resul
         donor_subbuild,
     } = options;
     ensure!(
-        donor_build == 947 || donor_build == 948,
-        "native overlay-plan supports donor builds 947 and 948 only"
+        (947..=949).contains(&donor_build),
+        "native overlay-plan supports donor builds 947 through 949 only"
     );
     let manifest_bytes =
         fs::read(manifest).with_context(|| format!("reading {}", manifest.display()))?;
@@ -223,7 +223,24 @@ mod tests {
         OverlayBlockedIssue, OverlayWarning, RefGraphRepository, build_overlay_proof,
         classify_warning_issue, normalize_archive_key, write_overlay_plan_audit,
     };
+    use crate::overlay_plan::builder::scan_map_dependencies;
+    use std::collections::BTreeMap;
     use std::fs;
+
+    #[test]
+    fn map_dependency_scan_requires_full_npc_config_for_opaque_handlers() {
+        let location_file = vec![1, 1, 0, 0, 0];
+        let mut files = BTreeMap::new();
+        files.insert(0, location_file);
+        files.insert(2, vec![1, 0xAA]);
+
+        let dependencies = scan_map_dependencies(&files, 949).expect("map dependencies");
+
+        assert_eq!(vec![0], dependencies.loc_ids);
+        assert!(dependencies.npc_ids.is_empty());
+        assert!(dependencies.requires_npc_archive);
+        assert!(dependencies.unresolved.is_empty());
+    }
 
     #[test]
     fn normalizes_archive_key() {

@@ -122,13 +122,11 @@ impl ComponentKind {
     }
 
     /// Whether a target keeps this kind as-is (vs lowering it). Primitives always;
-    /// the client-decodable static-composite family **{Button(10), Check(12),
-    /// Input(13), Grid(15), List(16), CrmView(26)}** when the target's `cc_list`
+    /// the client-decodable static-composite family **{Button(10), Panel(11),
+    /// Check(12), Input(13), Grid(15), List(16), CrmView(26)}** when the target's `cc_list`
     /// capability is present (the 910 client now decodes these composite bodies, so
     /// `keep` = `header(v9) · donor-body-verbatim · tail`, exactly like a primitive).
-    /// **Panel(11) is intentionally NOT kept** — the 910 client has no type-11 decoder,
-    /// so it must still be lowered. `cc_list` now gates this whole composite-widget
-    /// family that landed on 910, not just the list type.
+    /// `cc_list` gates this whole composite-widget family, not just the list type.
     #[must_use]
     pub const fn keepable(self, cc_list: bool) -> bool {
         self.is_primitive()
@@ -136,6 +134,7 @@ impl ComponentKind {
                 && matches!(
                     self,
                     Self::Button
+                        | Self::Panel
                         | Self::Check
                         | Self::Input
                         | Self::Grid
@@ -184,7 +183,7 @@ pub enum Body {
     /// label, for the text downcode) plus the **donor body bytes carried verbatim**.
     /// The raw bytes are retained so a target whose `Component.decode` now handles
     /// the composite (`keepable`) re-emits the donor body unchanged (native carry);
-    /// a target that lacks the widget (Panel) instead lowers it, dropping the body.
+    /// a target that lacks the widget instead lowers it, dropping the body.
     Composite {
         /// The recovered text part, if the widget had one with a non-empty label.
         text: Option<TextPart>,

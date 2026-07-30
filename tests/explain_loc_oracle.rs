@@ -1,8 +1,6 @@
 //! Regression-lock for `explain-loc`: the Mysterious Monolith relic chain.
 //!
-//! Cross-checked against the committed relic truth chain in
-//! `server/cache-patches/relic-system-948/README.md` (NEVER edited here — it is the
-//! oracle the tool must reproduce):
+//! The cache and server behavior establish this chain:
 //!
 //!   * Loc multivar parent **115416** switches on varbit **49357**:
 //!     `0 → 115415 Interact`, `1 → 116440 Manage powers / Offer relic`,
@@ -17,7 +15,7 @@
 //! the gating varbit 49357, and 691 as the TOP candidate carrying the 9312/11743 +
 //! dbtable-94 evidence.
 //!
-//! Server-binding detection (plan 009): because no clientscript opens any of these
+//! Server-binding detection: because no clientscript opens any of these
 //! interfaces (the open is issued server-side on the OPLOC), every candidate is a
 //! heuristic only — `explain-loc` must say so. So this suite also pins:
 //!   * Both the monolith (115416) and the ritual pedestal (127375) are flagged
@@ -40,7 +38,7 @@ use rs3_cache_rs::explain_loc::{Confidence, ExplainLocOptions, ExplainedLoc, exp
 /// The donor 948 cache holds the Archaeology relic system (910 predates it).
 const DONOR_948_CACHE: &str = "/Users/robert/projects/alerion/cache/unpacked/948";
 
-/// Relic truth-chain ids (relic-system-948/README.md).
+/// Relic truth-chain ids.
 const MONOLITH_PARENT: u32 = 115_416;
 const MONOLITH_CHILD_MANAGE: u32 = 116_440;
 const GATING_VARBIT: u32 = 49357;
@@ -49,13 +47,13 @@ const RELIC_UNLOCK_VARP_A: u32 = 9312;
 const RELIC_UNLOCK_VARP_B: u32 = 11743;
 const RELIC_DBTABLE: u32 = 94;
 
-/// Ritual pedestal (Necromancy) multivar parent — the plan-009 road-test loc whose
+/// Ritual pedestal (Necromancy) multivar parent — the road-test loc whose
 /// open is pure server logic: an 89-varp gating block surfaces only broad-block
 /// combat false positives. Its gating varbit is 53898.
 const RITUAL_PEDESTAL_PARENT: u32 = 127_375;
 const RITUAL_GATING_VARBIT: u32 = 53898;
 /// One of the action-bar / combat interfaces the broad block falsely surfaces (the
-/// score-4201 #1 before plan 009). Used to assert it is now flagged low + generic.
+/// previous score-4201 #1). Used to assert it is now flagged low + generic.
 const RITUAL_FALSE_POSITIVE_IFACE: u32 = 1319;
 
 /// Resolve the 948 donor cache, or `None` (with a skip notice) when it is absent.

@@ -144,7 +144,7 @@ impl<'a> Packet<'a> {
         while self.pos < self.data.len() {
             let value = self.data[self.pos];
             self.pos += 1;
-            if value == 0 || value == 10 {
+            if value == 0 {
                 let bytes = &self.data[start..self.pos - 1];
                 let (decoded, _, had_errors) = WINDOWS_1252.decode(bytes);
                 if had_errors {
@@ -276,6 +276,22 @@ impl<'a> Packet<'a> {
         let start = self.pos;
         self.pos = end;
         Ok(&self.data[start..end])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Packet;
+
+    #[test]
+    fn gjstr_preserves_line_feeds_until_the_nul_terminator() {
+        let mut packet = Packet::new(b"first\nsecond\0");
+
+        assert_eq!(
+            packet.gjstr().expect("NUL-terminated string should parse"),
+            "first\nsecond"
+        );
+        assert!(packet.is_done());
     }
 }
 

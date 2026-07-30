@@ -28,7 +28,6 @@ use crate::js5pack::PackArchive;
 /// Donor (948-all) pack root, relative to the crate working dir. This is the
 /// full 948 export the runtime overlay is derived from; it holds every donor
 /// group (interfaces, fonts, configs) the overlay may not have spliced yet.
-/// Mirrors the path the plans/tests reference (`cache/rs3-cache/948-all/pack`).
 pub const DONOR_PACK_ROOT: &str = "../../cache/rs3-cache/948-all/pack";
 
 /// Outcome of resolving which pack root actually holds a requested group.

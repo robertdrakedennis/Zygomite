@@ -130,6 +130,9 @@ const CATEGORY_RULES: &[(&[&str], &str)] = &[
             "_return",
             "define_array",
             "join_string",
+            "stylesheet_",
+            "varreference_",
+            "grid_calculate_",
         ],
         "CoreOps",
     ),
@@ -553,6 +556,9 @@ mod tests {
         assert_eq!(category_for("enum"), "ConfigOps");
         assert_eq!(category_for("_enum"), "ConfigOps");
         assert_eq!(category_for("push_int"), "CoreOps");
+        assert_eq!(category_for("stylesheet_get_value"), "CoreOps");
+        assert_eq!(category_for("varreference_getvalue"), "CoreOps");
+        assert_eq!(category_for("grid_calculate_extent"), "CoreOps");
         assert_eq!(category_for("something_unmatched"), "MiscOps");
         // `chat` matches ChatOps before `clan` would be considered (different rule).
         assert_eq!(category_for("chatsetmode"), "ChatOps");

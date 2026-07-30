@@ -3,7 +3,13 @@ use crate::cache_bail as bail;
 use crate::error::Result;
 use crate::packet::Packet;
 
+const MEDIUM_ITEM_IDS_BUILD: u32 = 949;
+
 pub fn parse_obj(id: u32, data: &[u8]) -> Result<OpListEntry> {
+    parse_obj_for_build(id, data, 910)
+}
+
+pub fn parse_obj_for_build(id: u32, data: &[u8], build: u32) -> Result<OpListEntry> {
     let mut packet = Packet::new(data);
     let mut ops = Vec::new();
 
@@ -11,7 +17,12 @@ pub fn parse_obj(id: u32, data: &[u8]) -> Result<OpListEntry> {
         match packet.g1()? {
             0 => {
                 if !packet.is_done() {
-                    bail!("obj {id} did not consume full payload");
+                    bail!(
+                        "obj {id} stopped at offset {} of {}; trailing bytes {}",
+                        packet.pos(),
+                        packet.len(),
+                        hex::encode(packet.slice(packet.pos(), packet.len())?)
+                    );
                 }
                 return Ok(OpListEntry { id, ops });
             }
@@ -23,6 +34,12 @@ pub fn parse_obj(id: u32, data: &[u8]) -> Result<OpListEntry> {
             6 => ops.push(format!("2dyan={}", packet.g2()?)),
             7 => ops.push(format!("2dxof={}", packet.g2s()?)),
             8 => ops.push(format!("2dyof={}", packet.g2s()?)),
+            9 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                let count = usize::from(packet.g1()?);
+                for i in 0..count {
+                    ops.push(format!("model{}={}", i + 1, packet.gsmart2or4null()?));
+                }
+            }
             9 => ops.push(format!("unknown9={}", packet.gjstr()?)),
             10 => ops.push(format!("anim={}", packet.g2()?)),
             11 => ops.push(String::from("stackable=yes")),
@@ -69,6 +86,9 @@ pub fn parse_obj(id: u32, data: &[u8]) -> Result<OpListEntry> {
             43 => ops.push(format!("minimenucolour={}", packet.g4s()?)),
             44 => ops.push(format!("recolindices={}", packet.g2()?)),
             45 => ops.push(format!("retexindices={}", packet.g2()?)),
+            opcode @ 46..=56 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("modelslot{opcode}={}", packet.gsmart2or4null()?));
+            }
             65 => ops.push(String::from("stockmarket=yes")),
             69 => ops.push(format!("stockmarketlimit={}", packet.g4s()?)),
             78 => ops.push(format!("manwear3={}", packet.gsmart2or4null()?)),
@@ -149,8 +169,86 @@ pub fn parse_obj(id: u32, data: &[u8]) -> Result<OpListEntry> {
             168 => ops.push(String::from("placeholder=no")),
             178 => ops.push(String::from("stackable=sometimes")),
             181 => ops.push(format!("cost={}", packet.g8s()?)),
+            182 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("unknown182={}", packet.g3()?));
+            }
+            opcode @ 190..=199 if build >= MEDIUM_ITEM_IDS_BUILD => ops.push(format!(
+                "count{}={},{}",
+                opcode - 189,
+                packet.g3()?,
+                packet.g2()?
+            )),
+            201 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("certlink={}", packet.g3()?));
+            }
+            202 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("certtemplate={}", packet.g3()?));
+            }
+            203 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("lentlink={}", packet.g3()?));
+            }
+            204 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("lenttemplate={}", packet.g3()?));
+            }
+            205 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("boughtlink={}", packet.g3()?));
+            }
+            206 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("boughttemplate={}", packet.g3()?));
+            }
+            207 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("shardlink={}", packet.g3()?));
+            }
+            208 if build >= MEDIUM_ITEM_IDS_BUILD => {
+                ops.push(format!("shardtemplate={}", packet.g3()?));
+            }
             249 => parse_param_ops(&mut packet, &mut ops)?,
             opcode => bail!("unknown obj opcode {opcode} in {id}"),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_obj, parse_obj_for_build};
+
+    #[test]
+    fn revision_910_opcode_9_remains_a_string() {
+        let parsed =
+            parse_obj(1, &[9, b'o', b'l', b'd', 0, 0]).expect("revision-910 object should parse");
+
+        assert_eq!(parsed.ops, ["unknown9=old"]);
+    }
+
+    #[test]
+    fn revision_949_opcode_9_is_a_model_list() {
+        let parsed =
+            parse_obj_for_build(1, &[9, 1, 0x0A, 0x77, 2, b'T', b'o', b'o', b'l', 0, 0], 949)
+                .expect("revision-949 object should parse");
+
+        assert_eq!(parsed.ops, ["model1=2679", "name=Tool"]);
+    }
+
+    #[test]
+    fn revision_949_medium_item_ids_and_model_slots_parse() {
+        let parsed = parse_obj_for_build(
+            2,
+            &[
+                46, 0, 42, 182, 1, 2, 3, 190, 4, 5, 6, 0, 7, 201, 8, 9, 10, 208, 11, 12, 13, 0,
+            ],
+            949,
+        )
+        .expect("revision-949 widened object ids should parse");
+
+        assert_eq!(
+            parsed.ops,
+            [
+                "modelslot46=42",
+                "unknown182=66051",
+                "count1=263430,7",
+                "certlink=526602",
+                "shardtemplate=723981",
+            ]
+        );
     }
 }

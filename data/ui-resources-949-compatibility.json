@@ -1,0 +1,1080 @@
+{
+  "schema": "alerion.ui-resource-compatibility",
+  "version": 1,
+  "provenance": {
+    "clientCommit": "c8c57e693caec45f6c4e28adad41d459496b60d7",
+    "reclassDataCommit": "a2afc4c6b9f7566f77d40b486572212e7d6cd7a3",
+    "cs2DumpsCommit": "506df04a00af646be52874acf6516d6057977905",
+    "cacheRevision": 949,
+    "binary": "rs2client.949-1.gzf",
+    "cacheFingerprint": "fb6d2dab26da4a6b",
+    "donorRawRoot": "/Users/robert/projects/alerion/cache/rs3-cache/949-all/raw-flat",
+    "basePackRoot": "/Users/robert/projects/alerion/server/data/pack-910-base-948-overlay/pack-910-base",
+    "runtimePackRoot": "/Users/robert/projects/alerion/server/data/pack-910-base-948-overlay"
+  },
+  "allocationStart": 61000,
+  "properties": {
+    "sprite": [
+      {
+        "name": "button.sprite",
+        "hash": 866804993
+      },
+      {
+        "name": "check.sprite",
+        "hash": -450524565
+      },
+      {
+        "name": "radio.button.sprite",
+        "hash": -671309746
+      },
+      {
+        "name": "input.sprite",
+        "hash": 596498793
+      },
+      {
+        "name": "slider.notch.sprite",
+        "hash": -867267864
+      },
+      {
+        "name": "slider.thumb.sprite",
+        "hash": 937837002
+      },
+      {
+        "name": "slider.track.sprite",
+        "hash": -816405323
+      },
+      {
+        "name": "combo.header.sprite",
+        "hash": -717825818
+      },
+      {
+        "name": "combo.body.sprite",
+        "hash": -1048004559
+      },
+      {
+        "name": "combo.button.sprite",
+        "hash": 905380001
+      },
+      {
+        "name": "list.button.sprite",
+        "hash": -659627087
+      },
+      {
+        "name": "list.header.sprite",
+        "hash": 2012134390
+      },
+      {
+        "name": "list.body.sprite",
+        "hash": 738074433
+      },
+      {
+        "name": "carousel.button.sprite",
+        "hash": -499443469
+      },
+      {
+        "name": "carousel.background.sprite",
+        "hash": 2098278007
+      },
+      {
+        "name": "pagedcarousel.button.sprite",
+        "hash": 1081549544
+      },
+      {
+        "name": "pagedcarousel.background.sprite",
+        "hash": -375573012
+      },
+      {
+        "name": "pagedcarousel.entrybackground.sprite",
+        "hash": -555654324
+      },
+      {
+        "name": "pagedlayer.background.sprite",
+        "hash": -1663492909
+      },
+      {
+        "name": "radialprogressoverlay.mask.sprite",
+        "hash": -1254544739
+      },
+      {
+        "name": "groupbox.content.background.sprite",
+        "hash": -498519858
+      },
+      {
+        "name": "groupbox.header.background.sprite",
+        "hash": -417541338
+      }
+    ],
+    "font": [
+      {
+        "name": "button.text.font",
+        "hash": -873867084
+      },
+      {
+        "name": "check.text.font",
+        "hash": 1972421386
+      },
+      {
+        "name": "radio.text.font",
+        "hash": 529866301
+      },
+      {
+        "name": "input.text.font",
+        "hash": -502191284
+      },
+      {
+        "name": "slider.text.font",
+        "hash": 130882467
+      },
+      {
+        "name": "combo.text.font",
+        "hash": 1654300688
+      },
+      {
+        "name": "list.text.font",
+        "hash": -1369535712
+      },
+      {
+        "name": "carousel.text.font",
+        "hash": -615796382
+      },
+      {
+        "name": "groupbox.header.text.font",
+        "hash": -536709871
+      }
+    ]
+  },
+  "spriteMappings": [
+    {
+      "source949": 185,
+      "target910": 61000,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 2031,
+      "target910": 61001,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 2675,
+      "target910": 61002,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 2676,
+      "target910": 61003,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 2677,
+      "target910": 61004,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 2678,
+      "target910": 61005,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3162,
+      "target910": 61006,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3227,
+      "target910": 61007,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3228,
+      "target910": 61008,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3229,
+      "target910": 61009,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3230,
+      "target910": 61010,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3772,
+      "target910": 61011,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3773,
+      "target910": 61012,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3774,
+      "target910": 61013,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3775,
+      "target910": 61014,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3776,
+      "target910": 61015,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3777,
+      "target910": 61016,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3778,
+      "target910": 61017,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3779,
+      "target910": 61018,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3780,
+      "target910": 61019,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3781,
+      "target910": 61020,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3782,
+      "target910": 61021,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3783,
+      "target910": 61022,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3784,
+      "target910": 61023,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3785,
+      "target910": 61024,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3786,
+      "target910": 61025,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3787,
+      "target910": 61026,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3788,
+      "target910": 61027,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3789,
+      "target910": 61028,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3805,
+      "target910": 61029,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3806,
+      "target910": 61030,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3807,
+      "target910": 61031,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3814,
+      "target910": 61032,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3819,
+      "target910": 61033,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3848,
+      "target910": 61034,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3854,
+      "target910": 61035,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3857,
+      "target910": 61036,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3858,
+      "target910": 61037,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3859,
+      "target910": 61038,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3865,
+      "target910": 61039,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3866,
+      "target910": 61040,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 3869,
+      "target910": 61041,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4119,
+      "target910": 61042,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4120,
+      "target910": 61043,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4121,
+      "target910": 61044,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4122,
+      "target910": 61045,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4123,
+      "target910": 61046,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4124,
+      "target910": 61047,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4128,
+      "target910": 61048,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4136,
+      "target910": 61049,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 4274,
+      "target910": 61050,
+      "allocation": "allocated-base-collision",
+      "patchRequired": true
+    },
+    {
+      "source949": 15095,
+      "target910": 15095,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15096,
+      "target910": 15096,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15107,
+      "target910": 15107,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15377,
+      "target910": 15377,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 15378,
+      "target910": 15378,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15379,
+      "target910": 15379,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15380,
+      "target910": 15380,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15381,
+      "target910": 15381,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15382,
+      "target910": 15382,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15383,
+      "target910": 15383,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15384,
+      "target910": 15384,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15385,
+      "target910": 15385,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 15386,
+      "target910": 15386,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15447,
+      "target910": 15447,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 15448,
+      "target910": 15448,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15458,
+      "target910": 15458,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 15459,
+      "target910": 15459,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15460,
+      "target910": 15460,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 15502,
+      "target910": 15502,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15503,
+      "target910": 15503,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 15504,
+      "target910": 15504,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15505,
+      "target910": 15505,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 15506,
+      "target910": 15506,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 20619,
+      "target910": 20619,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 24552,
+      "target910": 24552,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 24632,
+      "target910": 24632,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 24633,
+      "target910": 24633,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 24634,
+      "target910": 24634,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32368,
+      "target910": 32368,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32369,
+      "target910": 32369,
+      "allocation": "identity-proven-free",
+      "patchRequired": false
+    },
+    {
+      "source949": 32370,
+      "target910": 32370,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32371,
+      "target910": 32371,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32372,
+      "target910": 32372,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32373,
+      "target910": 32373,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32374,
+      "target910": 32374,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32375,
+      "target910": 32375,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32376,
+      "target910": 32376,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32377,
+      "target910": 32377,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32378,
+      "target910": 32378,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32379,
+      "target910": 32379,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32380,
+      "target910": 32380,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32381,
+      "target910": 32381,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32382,
+      "target910": 32382,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32433,
+      "target910": 32433,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32434,
+      "target910": 32434,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32435,
+      "target910": 32435,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32436,
+      "target910": 32436,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 32503,
+      "target910": 32503,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 33796,
+      "target910": 33796,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 34253,
+      "target910": 34253,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 34605,
+      "target910": 34605,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 34606,
+      "target910": 34606,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 34836,
+      "target910": 34836,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35169,
+      "target910": 35169,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35287,
+      "target910": 35287,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35288,
+      "target910": 35288,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35289,
+      "target910": 35289,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35290,
+      "target910": 35290,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35291,
+      "target910": 35291,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35292,
+      "target910": 35292,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35293,
+      "target910": 35293,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35294,
+      "target910": 35294,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35295,
+      "target910": 35295,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35296,
+      "target910": 35296,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35305,
+      "target910": 35305,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35517,
+      "target910": 35517,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35518,
+      "target910": 35518,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35519,
+      "target910": 35519,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35520,
+      "target910": 35520,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35521,
+      "target910": 35521,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35522,
+      "target910": 35522,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35524,
+      "target910": 35524,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35525,
+      "target910": 35525,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35526,
+      "target910": 35526,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35527,
+      "target910": 35527,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35528,
+      "target910": 35528,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35529,
+      "target910": 35529,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35530,
+      "target910": 35530,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35531,
+      "target910": 35531,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35532,
+      "target910": 35532,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35534,
+      "target910": 35534,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35535,
+      "target910": 35535,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35536,
+      "target910": 35536,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35537,
+      "target910": 35537,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35538,
+      "target910": 35538,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35539,
+      "target910": 35539,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 35540,
+      "target910": 35540,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 36190,
+      "target910": 36190,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    },
+    {
+      "source949": 36191,
+      "target910": 36191,
+      "allocation": "identity-proven-free",
+      "patchRequired": true
+    }
+  ],
+  "fontMappings": [
+    {
+      "source949": 26,
+      "target910": 61051,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 28,
+      "target910": 61052,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 56,
+      "target910": 61053,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 57,
+      "target910": 61054,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 58,
+      "target910": 61055,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 60,
+      "target910": 61056,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 177,
+      "target910": 61057,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 209,
+      "target910": 61058,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 272,
+      "target910": 61059,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    },
+    {
+      "source949": 277,
+      "target910": 61060,
+      "allocation": "allocated-bitmap-font",
+      "sourceBaseSpriteCollision": true,
+      "sourceBaseMetricsCollision": false,
+      "patchRequired": true
+    }
+  ],
+  "summary": {
+    "stylesheetGroups": 321,
+    "spriteSources": 140,
+    "spriteBaseCollisions": 51,
+    "spriteIdentityAllocations": 89,
+    "spritePatchGroups": 133,
+    "fontSources": 10,
+    "fontPatchGroups": 20,
+    "allocationEnd": 61060
+  }
+}

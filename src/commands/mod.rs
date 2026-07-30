@@ -8,7 +8,6 @@
 
 pub mod assemble;
 pub mod audio;
-pub mod build_collision;
 pub mod config_extract;
 pub mod cs2;
 pub mod dep_tree;

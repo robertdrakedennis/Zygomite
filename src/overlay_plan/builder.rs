@@ -18,26 +18,28 @@ use super::refs::{
 use super::{MAX_PLAN_WARNINGS, OVERLAY_PLAN_VERSION, ProofState};
 use crate::cache::FlatCache;
 use crate::config::{
-    parse_bas, parse_dbrow, parse_dbtable, parse_enum, parse_loc, parse_material, parse_npc,
-    parse_obj, parse_quest, parse_seq, parse_seqgroup, parse_spot, parse_struct,
+    parse_bas, parse_dbrow, parse_dbtable, parse_enum, parse_loc_for_build, parse_material,
+    parse_npc, parse_obj_for_build, parse_quest, parse_seq, parse_seqgroup, parse_spot,
+    parse_struct,
 };
 use crate::constants::{
     ARCHIVE_BINARY, ARCHIVE_CLIENTSCRIPTS, ARCHIVE_CONFIG, ARCHIVE_ENUM_CONFIG, ARCHIVE_INTERFACES,
     ARCHIVE_LOC_CONFIG, ARCHIVE_MATERIALS, ARCHIVE_MODELS_RT7, ARCHIVE_NPC_CONFIG,
     ARCHIVE_OBJ_CONFIG, ARCHIVE_PARTICLES, ARCHIVE_SEQ_CONFIG, ARCHIVE_SPOT_CONFIG,
-    ARCHIVE_STRUCT_CONFIG, CONFIG_GROUP_BAS, CONFIG_GROUP_DBROW, CONFIG_GROUP_DBTABLE,
-    CONFIG_GROUP_MATERIAL_ARCHIVE26, CONFIG_GROUP_QUEST, CONFIG_GROUP_SEQGROUP,
-    CONFIG_GROUP_VAR_BIT, CONFIG_GROUP_VAR_PLAYER,
+    ARCHIVE_STRUCT_CONFIG, ARCHIVE_TEXTURES, CONFIG_GROUP_BAS, CONFIG_GROUP_DBROW,
+    CONFIG_GROUP_DBTABLE, CONFIG_GROUP_LIGHT, CONFIG_GROUP_MATERIAL_ARCHIVE26,
+    CONFIG_GROUP_OVERLAY, CONFIG_GROUP_QUEST, CONFIG_GROUP_SEQGROUP, CONFIG_GROUP_SKYBOX,
+    CONFIG_GROUP_UNDERLAY, CONFIG_GROUP_VAR_BIT, CONFIG_GROUP_VAR_PLAYER, CONFIG_GROUP_WATER,
 };
 use crate::dep_tree::ResolverContext;
 use crate::fixture::default_tar_path;
 use crate::js5::ArchiveIndex;
+use crate::map::decode_map_square;
 use crate::migrate::{ConflictEntry, MigrationAnalyzer, TargetValidationReport};
 use crate::overlay_deps::DependencySite;
-use crate::packet::Packet;
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fs;
@@ -45,11 +47,22 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 pub type ConfigGroupFileCache = HashMap<(RootKind, u32, u32), Option<BTreeMap<u32, Vec<u8>>>>;
-/// The `(loc_ids, npc_ids)` extracted from one donor map group, or `None` when the
-/// group is absent.
-pub type MapGroupLocNpcIds = Option<(Vec<u32>, Vec<u32>)>;
+/// Dependency roots extracted from one donor map group.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct MapGroupDependencies {
+    pub loc_ids: Vec<u32>,
+    pub npc_ids: Vec<u32>,
+    pub required_config_groups: Vec<u32>,
+    pub requires_materials_archive: bool,
+    pub requires_texture_archive: bool,
+    pub requires_npc_archive: bool,
+    pub unresolved: Vec<String>,
+}
+
+/// Extracted map dependencies, or `None` when the group is absent.
+pub type MapGroupDependencyScan = Option<MapGroupDependencies>;
 /// One scanned map group: its id paired with its extracted ids.
-pub type MapGroupRef = (u32, MapGroupLocNpcIds);
+pub type MapGroupRef = (u32, MapGroupDependencyScan);
 pub type MapGroupRefs = Vec<MapGroupRef>;
 
 pub struct PlanBuilder<'a> {
@@ -439,9 +452,12 @@ pub fn process_map_groups(builder: &mut PlanBuilder<'_>, map_groups: &[u32]) -> 
         scanned
     } else {
         let donor_cache = builder.donor_cache.clone();
+        let donor_build = builder.donor_build;
         let scanned = map_groups
             .par_iter()
-            .map(|&group_id| scan_map_group_refs(&donor_cache, &donor_index, &archive, group_id))
+            .map(|&group_id| {
+                scan_map_group_refs(&donor_cache, &donor_index, &archive, group_id, donor_build)
+            })
             .collect::<Result<MapGroupRefs>>()?;
         if let Some(cache_path) = map_refs_cache_path(&builder.donor_manifest, map_groups) {
             if let Some(parent) = cache_path.parent() {
@@ -455,7 +471,7 @@ pub fn process_map_groups(builder: &mut PlanBuilder<'_>, map_groups: &[u32]) -> 
     };
     let mut selected_groups = Vec::with_capacity(scanned.len());
     for (group_id, refs) in scanned {
-        let Some((loc_ids, npc_ids)) = refs else {
+        let Some(refs) = refs else {
             builder.add_blocked(OverlayBlockedIssue {
                 kind: "missing".to_string(),
                 archive: Some(archive.name.to_string()),
@@ -470,7 +486,91 @@ pub fn process_map_groups(builder: &mut PlanBuilder<'_>, map_groups: &[u32]) -> 
         };
         selected_groups.push(group_id);
         let source = format!("map_{group_id}");
-        for loc_id in loc_ids {
+        for config_group in refs.required_config_groups {
+            if !builder
+                .group_selections
+                .get(&archive_config().id)
+                .is_some_and(|groups| groups.contains(&config_group))
+            {
+                builder.add_blocked(OverlayBlockedIssue {
+                    kind: "missing-map-dependency".to_string(),
+                    archive: Some(archive_config().name.to_string()),
+                    archive_id: Some(archive_config().id),
+                    group_id: Some(config_group),
+                    file_id: None,
+                    id: None,
+                    ref_kind: None,
+                    message: format!(
+                        "Selected map group {group_id} requires donor config group {config_group}."
+                    ),
+                });
+            }
+        }
+        if refs.requires_materials_archive
+            && !builder
+                .full_archive_selections
+                .contains(&archive_materials().id)
+        {
+            builder.add_blocked(OverlayBlockedIssue {
+                kind: "missing-map-dependency".to_string(),
+                archive: Some(archive_materials().name.to_string()),
+                archive_id: Some(archive_materials().id),
+                group_id: None,
+                file_id: None,
+                id: None,
+                ref_kind: Some("material".to_string()),
+                message: format!(
+                    "Selected map group {group_id} requires the donor materials archive."
+                ),
+            });
+        }
+        if refs.requires_texture_archive
+            && ![ARCHIVE_TEXTURES, 52, 53, 54, 55]
+                .iter()
+                .any(|archive_id| builder.full_archive_selections.contains(archive_id))
+        {
+            builder.add_blocked(OverlayBlockedIssue {
+                kind: "missing-map-dependency".to_string(),
+                archive: None,
+                archive_id: None,
+                group_id: None,
+                file_id: None,
+                id: None,
+                ref_kind: Some("texture".to_string()),
+                message: format!("Selected map group {group_id} requires a donor texture archive."),
+            });
+        }
+        if refs.requires_npc_archive
+            && !builder
+                .full_archive_selections
+                .contains(&archive_npc_config().id)
+        {
+            builder.add_blocked(OverlayBlockedIssue {
+                kind: "missing-map-dependency".to_string(),
+                archive: Some(archive_npc_config().name.to_string()),
+                archive_id: Some(archive_npc_config().id),
+                group_id: None,
+                file_id: None,
+                id: None,
+                ref_kind: Some("npc".to_string()),
+                message: format!(
+                    "Selected map group {group_id} contains opaque NPC spawn handlers and requires the full donor NPC config archive."
+                ),
+            });
+        }
+        for message in refs.unresolved {
+            builder.add_blocked(OverlayBlockedIssue {
+                kind: "unsupported".to_string(),
+                archive: Some(archive.name.to_string()),
+                archive_id: Some(archive.id),
+                group_id: None,
+                file_id: None,
+                id: None,
+                ref_kind: None,
+                message,
+            });
+        }
+        for loc_id in refs.loc_ids {
             builder.queue(
                 RefKind::Loc,
                 loc_id,
@@ -478,7 +578,7 @@ pub fn process_map_groups(builder: &mut PlanBuilder<'_>, map_groups: &[u32]) -> 
                 SelectionMode::Dependency,
             );
         }
-        for npc_id in npc_ids {
+        for npc_id in refs.npc_ids {
             builder.queue(
                 RefKind::Npc,
                 npc_id,
@@ -517,6 +617,7 @@ pub fn scan_map_group_refs(
     donor_index: &ArchiveIndex,
     archive: &ArchiveDef,
     group_id: u32,
+    donor_build: u32,
 ) -> Result<MapGroupRef> {
     if !is_group_present(donor_index, group_id) {
         return Ok((group_id, None));
@@ -524,15 +625,8 @@ pub fn scan_map_group_refs(
     let files = donor_cache
         .group_files_with_index(donor_index, archive.id, group_id)
         .with_context(|| format!("reading donor map group {group_id}"))?;
-    let loc_ids = match files.get(&0) {
-        Some(file) => parse_loc_ids(file)?,
-        None => Vec::new(),
-    };
-    let npc_ids = match files.get(&2) {
-        Some(file) => parse_npc_ids(file)?,
-        None => Vec::new(),
-    };
-    Ok((group_id, Some((loc_ids, npc_ids))))
+    let dependencies = scan_map_dependencies(&files, donor_build)?;
+    Ok((group_id, Some(dependencies)))
 }
 
 pub fn process_ref(
@@ -714,9 +808,11 @@ pub fn process_config_ref(
                 id: Some(target.id),
                 ref_kind: Some(target.kind.as_str().to_string()),
                 message: format!(
-                    "{}_{} overrides differing 910 bytes with selected 939 bytes.",
+                    "{}_{} overrides differing {} bytes with selected {} bytes.",
                     target.kind.as_str(),
-                    target.id
+                    target.id,
+                    builder.base_build,
+                    builder.donor_build
                 ),
             });
             builder.add_file(&target.archive, target.group_id, target.file_id);
@@ -749,9 +845,11 @@ pub fn process_shallow_config_ref(
                 id: Some(target.id),
                 ref_kind: Some(target.kind.as_str().to_string()),
                 message: format!(
-                    "{}_{} overrides differing 910 bytes with selected 939 bytes.",
+                    "{}_{} overrides differing {} bytes with selected {} bytes.",
                     target.kind.as_str(),
-                    target.id
+                    target.id,
+                    builder.base_build,
+                    builder.donor_build
                 ),
             });
             builder.add_file(&target.archive, target.group_id, target.file_id);
@@ -878,10 +976,12 @@ pub fn process_raw_group_ref(builder: &mut PlanBuilder<'_>, target: &RawGroupTar
                 id: Some(target.id),
                 ref_kind: Some(target.kind.as_str().to_string()),
                 message: format!(
-                    "{}_{} overrides differing 910 {} group with selected 939 bytes.",
+                    "{}_{} overrides differing {} {} group with selected {} bytes.",
                     target.kind.as_str(),
                     target.id,
-                    target.archive.name
+                    builder.base_build,
+                    target.archive.name,
+                    builder.donor_build
                 ),
             });
             builder.add_group(&target.archive, target.group_id);
@@ -1022,7 +1122,8 @@ pub fn process_dbrow_ref(builder: &mut PlanBuilder<'_>, row_id: u32) -> Result<(
                 id: Some(row_id),
                 ref_kind: Some("dbrow".to_string()),
                 message: format!(
-                    "dbrow_{row_id} overrides differing 910 bytes with selected 939 bytes."
+                    "dbrow_{row_id} overrides differing {} bytes with selected {} bytes.",
+                    builder.base_build, builder.donor_build
                 ),
             });
             builder.add_file(&target.archive, target.group_id, target.file_id);
@@ -1262,6 +1363,7 @@ pub fn scan_binary_multivar_dependencies(
         },
         id,
     );
+    let donor_build = builder.donor_build;
     let Some(donor) = builder.read_file_bytes(
         RootKind::Donor,
         &target.archive,
@@ -1272,7 +1374,7 @@ pub fn scan_binary_multivar_dependencies(
         return Ok(false);
     };
     let ops = if kind == "loc" {
-        parse_loc(id, donor)?.ops
+        parse_loc_for_build(id, donor, donor_build)?.ops
     } else {
         parse_npc(id, donor)?.ops
     };
@@ -1357,9 +1459,9 @@ pub fn validate_donor_config_decodes(
         return Ok(true);
     };
     let result = match target.kind {
-        RefKind::Obj => parse_obj(target.id, donor).map(|_| ()),
+        RefKind::Obj => parse_obj_for_build(target.id, donor, donor_build).map(|_| ()),
         RefKind::Npc => parse_npc(target.id, donor).map(|_| ()),
-        RefKind::Loc => parse_loc(target.id, donor).map(|_| ()),
+        RefKind::Loc => parse_loc_for_build(target.id, donor, donor_build).map(|_| ()),
         RefKind::Struct => parse_struct(target.id, donor).map(|_| ()),
         RefKind::Enum => parse_enum(target.id, donor).map(|_| ()),
         RefKind::VarBit => crate::vars::parse_varbit(target.id, donor).map(|_| ()),
@@ -1634,7 +1736,8 @@ pub fn select_script_bytes(
                 id: Some(script_id),
                 ref_kind: Some("script".to_string()),
                 message: format!(
-                    "script_{script_id} overrides differing 910 bytes with selected 939 bytes."
+                    "script_{script_id} overrides differing {} bytes with selected {} bytes.",
+                    builder.base_build, builder.donor_build
                 ),
             });
             builder.add_file(&archive, group_id, file_id);
@@ -1667,7 +1770,8 @@ pub fn select_interface_group(builder: &mut PlanBuilder<'_>, interface_id: u32) 
                 id: Some(interface_id),
                 ref_kind: Some("interface".to_string()),
                 message: format!(
-                    "interface_{interface_id} overrides differing 910 bytes with selected 939 bytes."
+                    "interface_{interface_id} overrides differing {} bytes with selected {} bytes.",
+                    builder.base_build, builder.donor_build
                 ),
             });
             builder.add_group(&archive, interface_id);
@@ -2607,68 +2711,44 @@ pub fn is_group_present(index: &ArchiveIndex, group_id: u32) -> bool {
     index.group_id.binary_search(&group_id).is_ok()
 }
 
-pub fn parse_loc_ids(data: &[u8]) -> Result<Vec<u32>> {
-    let mut ids = Vec::new();
-    let mut buf = Packet::new(data);
-    let mut loc_id = -1_i32;
-    let mut loc_id_offset = buf.g_extended_1or2()?;
-    while loc_id_offset != 0 && !buf.is_done() {
-        loc_id += loc_id_offset;
-        let mut coord_offset = i32::from(buf.gsmart1or2()?);
-        while coord_offset != 0 {
-            let info = buf.g1()?;
-            if (info & 0x80) != 0 {
-                let scalerottrans = buf.g1()?;
-                if (scalerottrans & 0x1) != 0 {
-                    skip_packet(&mut buf, 8)?;
-                }
-                if (scalerottrans & 0x2) != 0 {
-                    skip_packet(&mut buf, 2)?;
-                }
-                if (scalerottrans & 0x4) != 0 {
-                    skip_packet(&mut buf, 2)?;
-                }
-                if (scalerottrans & 0x8) != 0 {
-                    skip_packet(&mut buf, 2)?;
-                }
-                if (scalerottrans & 0x10) == 0 {
-                    if (scalerottrans & 0x20) != 0 {
-                        skip_packet(&mut buf, 2)?;
-                    }
-                    if (scalerottrans & 0x40) != 0 {
-                        skip_packet(&mut buf, 2)?;
-                    }
-                    if (scalerottrans & 0x80) != 0 {
-                        skip_packet(&mut buf, 2)?;
-                    }
-                } else {
-                    skip_packet(&mut buf, 2)?;
-                }
-            }
-            ids.push(u32::try_from(loc_id).context("negative loc id while parsing map loc file")?);
-            coord_offset = i32::from(buf.gsmart1or2()?);
-        }
-        loc_id_offset = buf.g_extended_1or2()?;
+pub fn scan_map_dependencies(
+    files: &BTreeMap<u32, Vec<u8>>,
+    build: u32,
+) -> Result<MapGroupDependencies> {
+    let map = decode_map_square(files, build)?;
+    let references = map.references();
+    let unresolved = Vec::new();
+    let mut required_config_groups = BTreeSet::new();
+    if !references.floor_overlay_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_OVERLAY);
     }
-    Ok(ids)
-}
-
-pub fn parse_npc_ids(data: &[u8]) -> Result<Vec<u32>> {
-    let mut ids = Vec::new();
-    let mut buf = Packet::new(data);
-    while buf.len().saturating_sub(buf.pos()) >= 4 {
-        let _ = buf.g2()?;
-        ids.push(u32::from(buf.g2()?));
+    if !references.floor_underlay_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_UNDERLAY);
     }
-    Ok(ids)
-}
-
-pub fn skip_packet(buf: &mut Packet<'_>, count: usize) -> Result<()> {
-    let next = buf
-        .pos()
-        .checked_add(count)
-        .context("packet skip overflow")?;
-    Ok(buf.set_pos(next)?)
+    if !references.terrain_slot1_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_UNDERLAY);
+    }
+    if !references.terrain_slot4_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_OVERLAY);
+    }
+    if !references.skybox_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_SKYBOX);
+    }
+    if !references.light_type_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_LIGHT);
+    }
+    if !references.water_type_ids.is_empty() {
+        required_config_groups.insert(CONFIG_GROUP_WATER);
+    }
+    Ok(MapGroupDependencies {
+        loc_ids: references.loc_ids,
+        npc_ids: Vec::new(),
+        required_config_groups: required_config_groups.into_iter().collect(),
+        requires_materials_archive: !references.material_ids.is_empty(),
+        requires_texture_archive: !references.texture_ids.is_empty(),
+        requires_npc_archive: references.npc_handler_stream_unresolved,
+        unresolved,
+    })
 }
 
 #[derive(Default)]

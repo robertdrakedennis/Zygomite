@@ -67,10 +67,10 @@ const SPLICE_IDS_RAW: &[i32] = &[
     17505, 17506, 17507, 17508, 17509, 17510, 17511, 17512, 17513, 17514, 17515, 17516, 17517,
     17518, 17522, 17523, 17524, 17525, 17527, 17528, 17529, 17530, 17531, 17532, 17533, 17534,
     17535, 17536, 17537, 17538, 17539, 17540, 17541, 17542, 17634, 17784, 17785, 17786, 17787,
-    17788, 17789, 17790, 17791, 17793, 17794, 17795, 17796, 17797, 17798, 17799, 17800, 17801,
-    17802, 17803, 17804, 17805, 17806, 17807, 17808, 17809, 17810, 17811, 17812, 17816, 17828,
-    17829, 17830, 17831, 18409, 18411, 18412, 18417, 18418, 18420, 18423, 18424, 18437, 18520,
-    18985, 19066, 19657, 16851, 16861,
+    17788, 17789, 17790, 17791, 17792, 17793, 17794, 17795, 17796, 17797, 17798, 17799, 17800,
+    17801, 17802, 17803, 17804, 17805, 17806, 17807, 17808, 17809, 17810, 17811, 17812, 17816,
+    17828, 17829, 17830, 17831, 18409, 18411, 18412, 18417, 18418, 18420, 18423, 18424, 18437,
+    18520, 18985, 19066, 19657, 16851, 16861,
 ];
 
 /// Proc-id COLLISION remap: `donor id → free 910 id`. The render helpers (and the
@@ -126,6 +126,10 @@ const RENDER_HELPER_REMAP: &[(i32, i32)] = &[
     (7895, 20823),
     (7909, 20824),
     (15961, 20825),
+    // 949 live skin-varbit callbacks registered by the two constant compatibility
+    // style helpers. Both ids collide with unrelated 910 procedures.
+    (10699, 20826),
+    (10700, 20827),
 ];
 
 /// Donor stylesheet helpers spliced as signature-matching no-op stubs (the
@@ -134,7 +138,7 @@ const RENDER_HELPER_REMAP: &[(i32, i32)] = &[
 /// scrollbar styler) joins them: its `cc_scrollbar_setvisible`/`cc_scrollbar_setup`
 /// opcodes are 948-only with no 910 handler, and the type-16 list draws its own
 /// scrollbar from the cache bytes — so the dynamic re-skin is a stack-neutral no-op.
-const STYLESHEET_STUB_OLD_IDS: &[i32] = &[5360, 10684, 15961, 16748];
+const STYLESHEET_STUB_OLD_IDS: &[i32] = &[5360, 10684, 16748];
 
 /// 948-only Runeday/seasonal helper → `return 0` stub. Mirrors
 /// `RUNEDAY_STUB_OLD_IDS`.
@@ -259,6 +263,19 @@ pub fn port_ritual_scripts(
     descriptor_948: &BuildDescriptor,
     descriptor_910: &BuildDescriptor,
 ) -> Result<Vec<PortedScript>> {
+    port_ritual_scripts_for_build(source, tables, descriptor_948, descriptor_910, 948)
+}
+
+/// Revision-explicit ritual port. Revision 949 retains the byte-identical 1224
+/// interface but supplies the current VM scripts (enabled/style getters,
+/// scrollbar setup, and the restored button/skin callbacks).
+pub fn port_ritual_scripts_for_build(
+    source: &ScriptSource<'_>,
+    tables: &DbTableSource<'_>,
+    descriptor_source: &BuildDescriptor,
+    descriptor_910: &BuildDescriptor,
+    source_build: u32,
+) -> Result<Vec<PortedScript>> {
     let mut out = Vec::new();
     let alloc = ritual_allocator();
     let arity = ColumnArity::new(tables);
@@ -272,7 +289,7 @@ pub fn port_ritual_scripts(
         .collect();
 
     for sid in splice_ids {
-        let mut ir = decode_ritual_ir(source, sid, descriptor_948, &field_set)?;
+        let mut ir = decode_ritual_ir(source, sid, descriptor_source, &field_set)?;
         // (17785 no longer needs a hand-bumped SCRATCH local: its 17503 calls now
         // return a single focus id — fixed at the reader by dbfield_select_element —
         // so there is no per-call over-return to undo. Any scratch the element
@@ -282,20 +299,20 @@ pub fn port_ritual_scripts(
         let body = render_asm(&ir, descriptor_910, &alloc)?;
         out.push(PortedScript {
             out_id: sid,
-            text: format!("{}\n{}", faithful_header(sid), body),
+            text: format!("{}\n{}", faithful_header(source_build, sid), body),
         });
     }
 
     // The colliding render-helper closure, emitted at free ids.
     for &(old_id, new_id) in RENDER_HELPER_REMAP {
-        let headers_ir = decode_ritual_ir(source, old_id, descriptor_948, &field_set)?;
+        let headers_ir = decode_ritual_ir(source, old_id, descriptor_source, &field_set)?;
         if STYLESHEET_STUB_OLD_IDS.contains(&old_id) {
             let body = build_stylesheet_stub(&headers_ir);
             out.push(PortedScript {
                 out_id: new_id,
                 text: format!(
                     "{}\n{}",
-                    stylesheet_stub_header(old_id, new_id),
+                    stylesheet_stub_header(source_build, old_id, new_id),
                     asm_from_header_and_lines(&headers_ir.header, &body)
                 ),
             });
@@ -306,7 +323,7 @@ pub fn port_ritual_scripts(
                 out_id: new_id,
                 text: format!(
                     "{}\n{}",
-                    colour_helper_header(old_id, new_id),
+                    colour_helper_header(source_build, old_id, new_id),
                     asm_from_header_and_lines(&headers_ir.header, &body)
                 ),
             });
@@ -321,20 +338,21 @@ pub fn port_ritual_scripts(
                 out_id: new_id,
                 text: format!(
                     "{}\n{}",
-                    runeday_stub_header(old_id, new_id),
+                    runeday_stub_header(source_build, old_id, new_id),
                     asm_from_header_and_lines(&headers_ir.header, &body)
                 ),
             });
             continue;
         }
-        // Faithful helper: routine rewrites + the cc_create type override + remap.
+        // Faithful helper: routine rewrites + remap. Helper 7852 keeps its native
+        // type-10 Button now that the compatibility client decodes and executes the
+        // complete button worker family.
         let mut ir = headers_ir;
         apply_common_rewrites(old_id, &mut ir, descriptor_910, &arity)?;
-        apply_cc_create_type_override(old_id, &mut ir)?;
         let body = render_asm(&ir, descriptor_910, &alloc)?;
         out.push(PortedScript {
             out_id: new_id,
-            text: format!("{}\n{}", helper_header(old_id, new_id), body),
+            text: format!("{}\n{}", helper_header(source_build, old_id, new_id), body),
         });
     }
 
@@ -491,47 +509,45 @@ fn asm_from_header_and_lines(header: &Header, lines: &[String]) -> String {
 
 // ── Header comment strings (verbatim from the Python) ────────────────────────
 
-fn faithful_header(sid: i32) -> String {
+fn faithful_header(source_build: u32, sid: i32) -> String {
     format!(
-        "// ritual-pedestal-948: 948 donor script {sid} re-emitted from its reversible transpile \
-         for the \"Ritual selection\" interface (1224) recipe list/detail (948-only id; routine \
-         948->910 rewrites + composite-opcode stubs — see build-ritual-scripts.py / \
-         plans/ritual-selection-full/README.md)."
+        "// ritual-pedestal-{source_build}: {source_build} donor script {sid} re-emitted from its reversible transpile \
+         for the \"Ritual selection\" interface (1224) recipe list/detail (modern-only id; routine \
+         {source_build}->910 compatibility rewrites)."
     )
 }
 
-fn helper_header(old_id: i32, new_id: i32) -> String {
+fn helper_header(source_build: u32, old_id: i32, new_id: i32) -> String {
     format!(
-        "// ritual-pedestal-948: 948 donor render helper script {old_id} re-emitted at FREE 910 id \
+        "// ritual-pedestal-{source_build}: {source_build} donor render helper script {old_id} re-emitted at FREE 910 id \
          {new_id} (proc-id COLLISION remap — donor {old_id} and 910-base {old_id} are different \
-         procs with different arg counts; see build-ritual-scripts.py RENDER_HELPER_REMAP). routine \
-         948->910 rewrites applied; internal gosubs remapped."
+         procs; see src/port/ritual.rs RENDER_HELPER_REMAP). routine \
+         {source_build}->910 rewrites applied; internal gosubs remapped."
     )
 }
 
-fn stylesheet_stub_header(old_id: i32, new_id: i32) -> String {
+fn stylesheet_stub_header(source_build: u32, old_id: i32, new_id: i32) -> String {
     format!(
-        "// ritual-pedestal-948: 948 donor STYLESHEET helper script {old_id} spliced as a \
+        "// ritual-pedestal-{source_build}: {source_build} donor STYLESHEET helper script {old_id} spliced as a \
          signature-matching no-op STUB at FREE 910 id {new_id}. The stylesheet system \
-         (cc_setstylesheet opcode + db table 132 / field 540672) is 948-ONLY — on 910 the table is \
+         (cc_setstylesheet opcode + db table 132 / field 540672) is modern-only — on 910 the table is \
          absent (db_getfield NPEs 'columnTypes is null'). Components keep their cache-default \
          bounds/fonts. See build-ritual-scripts.py STYLESHEET_STUB_OLD_IDS."
     )
 }
 
-fn colour_helper_header(old_id: i32, new_id: i32) -> String {
+fn colour_helper_header(source_build: u32, old_id: i32, new_id: i32) -> String {
     format!(
-        "// ritual-pedestal-948: 948 donor stylesheet TEXT helper script {old_id} spliced at FREE \
+        "// ritual-pedestal-{source_build}: {source_build} donor stylesheet TEXT helper script {old_id} spliced at FREE \
          910 id {new_id} as the donor's CONSTANT text defaults (font {RITUAL_TEXT_FONT} + colour \
          {RITUAL_TEXT_COLOUR}=0x{RITUAL_TEXT_COLOUR:06X}, dbrow 344/2100 `text_body_default`), \
-         replacing the no-op stub that left ritual rows/detail DARK-on-dark. Drops only the 948-only \
-         db-table read + live re-skin. See build-ritual-scripts.py COLOUR_STUB_LISTINGS."
+         replacing the absent dbtable-132 lookup. The varbit-22875 live re-skin callback is retained."
     )
 }
 
-fn runeday_stub_header(old_id: i32, new_id: i32) -> String {
+fn runeday_stub_header(source_build: u32, old_id: i32, new_id: i32) -> String {
     format!(
-        "// ritual-pedestal-948: 948 donor Runeday/seasonal-bonus helper script {old_id} spliced as \
+        "// ritual-pedestal-{source_build}: {source_build} donor Runeday/seasonal-bonus helper script {old_id} spliced as \
          a `return 0` STUB at FREE 910 id {new_id} (its 910-base namesake is an unrelated TIMER proc \
          — a SAME-ARITY collision that mis-ran and crashed 17812). The donor body reads a 948-only db \
          table (77, Runeday events; absent from 910) and only adds a cosmetic +20% soul-rate to the \
@@ -544,34 +560,10 @@ fn runeday_stub_header(old_id: i32, new_id: i32) -> String {
 /// The three composite-opcode blockers, neutralised zero-shift (17785/17523/17804).
 fn apply_surgical_rewrites(sid: i32, ir: &mut Cs2Ir) -> Result<()> {
     match sid {
-        17785 => surgical_17785(ir),
         17523 => surgical_17523(ir),
         17804 => surgical_17804(ir),
         _ => Ok(()),
     }
-}
-
-/// The cc_create type override for the list-row button helper (7852: type 10→4).
-fn apply_cc_create_type_override(old_id: i32, ir: &mut Cs2Ir) -> Result<()> {
-    if old_id != 7852 {
-        return Ok(());
-    }
-    // Find the `push_constant_string int:10` two instructions before a `cc_create`.
-    let mut swapped = 0;
-    for i in 0..ir.code.len() {
-        if ir.code[i].op == "cc_create"
-            && i >= 2
-            && matches!(ir.code[i - 2].operand, Operand::TypedIntConst(10))
-            && ir.code[i - 2].op == "push_constant_string"
-        {
-            ir.code[i - 2].operand = Operand::TypedIntConst(4);
-            swapped += 1;
-        }
-    }
-    if swapped != 1 {
-        bail!("helper 7852: expected exactly one cc_create type 10 to override, found {swapped}");
-    }
-    Ok(())
 }
 
 /// The stylesheet no-op stub body: returns the donor's int-return arity as the
@@ -603,6 +595,30 @@ fn colour_stub_listing(old_id: i32) -> Option<Vec<String>> {
             "// @cs2 branch 10".to_string(),
             format!("// @cs2 push_constant_string int:{RITUAL_TEXT_COLOUR}"),
             "// @cs2 cc_setcolour 0".to_string(),
+            "// @cs2 push_int_local 2".to_string(),
+            "// @cs2 push_constant_string int:1".to_string(),
+            "// @cs2 branch_equals 14".to_string(),
+            "// @cs2 branch 18".to_string(),
+            "// @cs2 push_constant_string int:0".to_string(),
+            "// @cs2 push_constant_string int:1".to_string(),
+            "// @cs2 push_constant_string int:0".to_string(),
+            "// @cs2 cc_settextalign 0".to_string(),
+            // Preserve 949's live skin update callback. The two component identity
+            // sentinels are filled by the hook runtime; current skin is stored in
+            // both old/resolved slots because this compatibility helper resolves
+            // the absent table-132 row to constant defaults.
+            "// @cs2 push_constant_string int:20827".to_string(),
+            "// @cs2 push_constant_string int:-2147483645".to_string(),
+            "// @cs2 push_constant_string int:-2147483643".to_string(),
+            "// @cs2 push_int_local 0".to_string(),
+            "// @cs2 push_varbit 22875".to_string(),
+            "// @cs2 push_varbit 22875".to_string(),
+            "// @cs2 push_int_local 1".to_string(),
+            "// @cs2 push_int_local 2".to_string(),
+            "// @cs2 push_constant_string int:3814".to_string(),
+            "// @cs2 push_constant_string int:1".to_string(),
+            "// @cs2 push_constant_string str:\"iiiiiiiY\"".to_string(),
+            "// @cs2 cc_setonvartransmit 0".to_string(),
             "// @cs2 return 0".to_string(),
         ]),
         10643 => Some(vec![
@@ -610,13 +626,26 @@ fn colour_stub_listing(old_id: i32) -> Option<Vec<String>> {
             "// @cs2 cc_settextfont 0".to_string(),
             format!("// @cs2 push_constant_string int:{RITUAL_TEXT_COLOUR}"),
             "// @cs2 cc_setcolour 0".to_string(),
-            // Then apply the real list stylesheet to the active component. `cc_setstylesheet`
-            // is a no-op on non-type-16 components (their constant defaults above stand); on
-            // the type-16 sort dropdown it sets list.text.font=26 / list.text.colour=0xE3D7CF
-            // + the button/body sprites from stylesheet 114→parent 55. This is the faithful
-            // re-emission of donor 10643's `cc_setstylesheet` (the id baked, see the const).
+            // Resolve the two interface_skin rows used by ritual without importing
+            // modern dbtable 132: dropdown row 4487 -> style 114; radio_default row
+            // 7570 -> style 170.
+            "// @cs2 push_int_local 0".to_string(),
+            "// @cs2 push_constant_string int:7570".to_string(),
+            "// @cs2 branch_equals 9".to_string(),
             format!("// @cs2 push_constant_string int:{RITUAL_DROPDOWN_STYLESHEET}"),
+            "// @cs2 branch 10".to_string(),
+            "// @cs2 push_constant_string int:170".to_string(),
             "// @cs2 cc_setstylesheet 0".to_string(),
+            "// @cs2 push_constant_string int:20826".to_string(),
+            "// @cs2 push_constant_string int:-2147483645".to_string(),
+            "// @cs2 push_constant_string int:-2147483643".to_string(),
+            "// @cs2 push_int_local 0".to_string(),
+            "// @cs2 push_varbit 22875".to_string(),
+            "// @cs2 push_varbit 22875".to_string(),
+            "// @cs2 push_constant_string int:3814".to_string(),
+            "// @cs2 push_constant_string int:1".to_string(),
+            "// @cs2 push_constant_string str:\"iiiiiY\"".to_string(),
+            "// @cs2 cc_setonvartransmit 0".to_string(),
             "// @cs2 return 0".to_string(),
         ]),
         _ => None,

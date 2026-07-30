@@ -1,7 +1,7 @@
 //! Semantic CS2 type lattice — a Rust port of zwyz/rs3-cache `Type.java` +
 //! `Lattice.java`.
 //!
-//! Whole-program type inference (G3, see `plans/tooling/cs2-runescript-decompiler.md`)
+//! Whole-program type inference
 //! refines the three raw VM base types (int / long / object) into the ~190 semantic
 //! CS2 types (`component`, `loc`, `enum`, `dbcolumn`, …). This module is the lattice
 //! those inferred types live in: a partial order where *lower = more specific*

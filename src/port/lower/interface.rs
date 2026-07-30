@@ -16,11 +16,10 @@
 //!    what makes the stream re-alignable for the 910 decoder.
 //!
 //! This pass is gated on the *target descriptor's* capability: post 2026-06-24 the
-//! 910 client decodes the static composite family {Button, Check, Input, Grid, List,
-//! CrmView} natively (`cc_list = true`), so [`ComponentKind::keepable`] returns true
-//! for them and the lowering is a no-op — they are carried verbatim by the encoder.
-//! Only [`ComponentKind::Panel`] (type 11) still has NO 910 decoder, so it is the
-//! one kind this pass actually downcodes today (plan §8).
+//! 910 client decodes the static composite family {Button, Panel, Check, Input,
+//! Grid, List, CrmView} natively (`cc_list = true`), so
+//! [`ComponentKind::keepable`] returns true for them and the lowering is a no-op —
+//! they are carried verbatim by the encoder.
 
 use crate::error::Result;
 use crate::packet::ByteWriter;
@@ -140,77 +139,14 @@ mod tests {
             .expect("load 910 descriptor")
     }
 
-    // NOTE: Button(10) and Check(12) are now KEPT natively on 910 (the client
-    // gained their decoders, 2026-06-24), so the downcode tests below use
-    // ComponentKind::Panel — the one static-composite type the 910 client still has
-    // NO decoder for, hence the only kind this pass actually lowers.
-
-    #[test]
-    fn panel_with_no_label_downcodes_to_layer() {
-        let mut ir = InterfaceIr {
-            group: 0,
-            components: vec![Component {
-                version: 11,
-                kind: ComponentKind::Panel,
-                name_bit: false,
-                header_tail: vec![],
-                body: Body::Composite {
-                    text: None,
-                    raw: vec![0; 52],
-                },
-                tail: vec![],
-            }],
-        };
-        let report = list_to_server_driven(&mut ir, &target_910()).expect("lower");
-        assert_eq!(
-            report[0],
-            Downcoded::ToLayer {
-                from: ComponentKind::Panel,
-                dropped: 52
-            }
-        );
-        assert_eq!(ir.components[0].kind, ComponentKind::Layer);
-        assert!(matches!(ir.components[0].body, Body::Raw(_)));
-    }
-
-    #[test]
-    fn panel_with_label_downcodes_to_text() {
-        let tp = TextPart {
-            text: "Show Locked".to_string(),
-            ..TextPart::default()
-        };
-        let mut ir = InterfaceIr {
-            group: 0,
-            components: vec![Component {
-                version: 11,
-                kind: ComponentKind::Panel,
-                name_bit: false,
-                header_tail: vec![],
-                body: Body::Composite {
-                    text: Some(tp),
-                    raw: vec![0; 58],
-                },
-                tail: vec![],
-            }],
-        };
-        let report = list_to_server_driven(&mut ir, &target_910()).expect("lower");
-        assert_eq!(
-            report[0],
-            Downcoded::ToText {
-                from: ComponentKind::Panel,
-                dropped: 58
-            }
-        );
-        assert_eq!(ir.components[0].kind, ComponentKind::Text);
-    }
-
     #[test]
     fn static_composite_family_is_kept_native_on_910() {
-        // Button/Check/Input/Grid/List/CrmView all decode on 910 now → the lowering
+        // Button/Panel/Check/Input/Grid/List/CrmView all decode on 910 now → the lowering
         // is a no-op (Kept) and the donor body is left intact for the encoder to
         // emit verbatim (native carry).
         for kind in [
             ComponentKind::Button,
+            ComponentKind::Panel,
             ComponentKind::Check,
             ComponentKind::Input,
             ComponentKind::Grid,

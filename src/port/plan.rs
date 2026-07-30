@@ -26,7 +26,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::cache::FlatCache;
-use crate::constants::ARCHIVE_CLIENTSCRIPTS;
+use crate::constants::{ARCHIVE_CLIENTSCRIPTS, ARCHIVE_INTERFACES};
 use crate::error::{Context, Result};
 use crate::explain::{self, ExplainInterfaceOptions, InterfaceSource, TransitiveOptions};
 use crate::port::book::BuildDescriptor;
@@ -38,7 +38,7 @@ use crate::script::{OpcodeBook, ScriptArgSignature, decode_script};
 pub struct PlanOptions<'a> {
     /// The interface whose CS2 closure to analyse.
     pub interface: u32,
-    /// Donor build (948).
+    /// Donor build (948 or 949).
     pub from: u32,
     /// Target build (910).
     pub to: u32,
@@ -104,9 +104,9 @@ pub struct PlanReport {
 
 /// Compute the plan report (no I/O side effects beyond reads).
 pub fn compute(opts: &PlanOptions<'_>) -> Result<PlanReport> {
-    if opts.from != 948 || opts.to != 910 {
+    if !matches!(opts.from, 948 | 949) || opts.to != 910 {
         crate::cache_bail!(
-            "port plan currently supports only --from 948 --to 910 (got {} → {})",
+            "port plan currently supports only --from 948|949 --to 910 (got {} → {})",
             opts.from,
             opts.to
         );
@@ -116,10 +116,21 @@ pub fn compute(opts: &PlanOptions<'_>) -> Result<PlanReport> {
 
     // 1) The interface's depth-1 component-bound scripts → the transitive closure
     //    + proc collisions (reusing the existing machinery).
+    let donor_pack = opts.donor_pack_root.join("client.interfaces.js5");
+    let raw_interface = opts
+        .donor_cache
+        .root()
+        .join(ARCHIVE_INTERFACES.to_string())
+        .join(format!("{}.dat", opts.interface));
+    let interface_source = if donor_pack.is_file() {
+        InterfaceSource::Pack(opts.donor_pack_root)
+    } else {
+        InterfaceSource::RawDat(&raw_interface)
+    };
     let explained = explain::explain(&ExplainInterfaceOptions {
         interface: opts.interface,
         build: opts.from,
-        source: InterfaceSource::Pack(opts.donor_pack_root),
+        source: interface_source,
         json: false,
         transitive: None,
         data_closure: false,
@@ -129,7 +140,7 @@ pub fn compute(opts: &PlanOptions<'_>) -> Result<PlanReport> {
         &TransitiveOptions {
             scripts_cache: opts.donor_cache.root(),
             scripts_build: opts.from,
-            scripts_subbuild: u32::from(opts.from == 948),
+            scripts_subbuild: u32::from(matches!(opts.from, 948 | 949)),
             data_dir: opts.data_dir,
             base_pack_root: opts.base_pack_root,
         },
@@ -148,7 +159,11 @@ pub fn compute(opts: &PlanOptions<'_>) -> Result<PlanReport> {
     // 2) Decode each closure script and run `represent` for the opcode deltas. We
     //    deduplicate by (kind, construct) so the report lists each delta once with
     //    a representative script.
-    let book_948 = OpcodeBook::load(opts.data_dir, opts.from, u32::from(opts.from == 948))?;
+    let book_948 = OpcodeBook::load(
+        opts.data_dir,
+        opts.from,
+        u32::from(matches!(opts.from, 948 | 949)),
+    )?;
     let index = opts
         .donor_cache
         .archive_index(ARCHIVE_CLIENTSCRIPTS)
@@ -220,16 +235,26 @@ fn interface_component_findings(
     d910: &BuildDescriptor,
 ) -> Result<Vec<Finding>> {
     let pack_path = opts.donor_pack_root.join("client.interfaces.js5");
-    let pack = crate::js5pack::PackArchive::open(&pack_path)
-        .with_context(|| format!("open donor interfaces pack {}", pack_path.display()))?;
-    let Some(files) = pack.group_files(opts.interface)? else {
-        return Ok(Vec::new());
+    let files = if pack_path.is_file() {
+        let pack = crate::js5pack::PackArchive::open(&pack_path)
+            .with_context(|| format!("open donor interfaces pack {}", pack_path.display()))?;
+        let Some(files) = pack.group_files(opts.interface)? else {
+            return Ok(Vec::new());
+        };
+        files
+    } else {
+        let index = opts
+            .donor_cache
+            .archive_index(ARCHIVE_INTERFACES)
+            .context("read donor interfaces index")?;
+        opts.donor_cache
+            .group_files_with_index(&index, ARCHIVE_INTERFACES, opts.interface)?
     };
-    // Decode the donor components at the 947/948 layout.
+    // Decode the donor components at the source build's layout.
     let ir = crate::port::ir::interface::InterfaceIr::from_donor_files(
         opts.interface,
         &files,
-        crate::constants::BUILD,
+        opts.from,
     )?;
     Ok(represent::represent_interface(&ir, d910))
 }

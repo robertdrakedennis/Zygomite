@@ -30,7 +30,7 @@ pub fn dump_config_texts(cache: &FlatCache, out_dir: &Path, build: u32) -> Resul
         ARCHIVE_OBJ_CONFIG,
         8,
         CONFIG_GROUP_OBJ_LEGACY,
-        crate::config::parse_obj,
+        |id, data| crate::config::parse_obj_for_build(id, data, build),
     )?;
     wrote += 1;
     dump_split_ops(
@@ -50,7 +50,7 @@ pub fn dump_config_texts(cache: &FlatCache, out_dir: &Path, build: u32) -> Resul
         ARCHIVE_LOC_CONFIG,
         8,
         CONFIG_GROUP_LOC_LEGACY,
-        crate::config::parse_loc,
+        |id, data| crate::config::parse_loc_for_build(id, data, build),
     )?;
     wrote += 1;
     dump_legacy_ops(cache, &dir, "bas", CONFIG_GROUP_BAS, |id, data| {

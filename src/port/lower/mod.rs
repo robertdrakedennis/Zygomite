@@ -16,7 +16,7 @@
 //!  * [`dbfind_drop_tuple`] — 948's `db_find(field,key,tuple)` → 910's
 //!    `db_find(field,key)`; the dangling tuple-index push → a zero-shift branch;
 //!  * [`enum_rename`] — bare `enum` → canonical `_enum`;
-//!  * [`unmapped_pop1_neutralise`] — 948-only single-int-pop component/stylesheet
+//!  * [`unmapped_pop1_neutralise`] — source-only single-int-pop component
 //!    opcodes → stack-neutral `pop_int_discard`;
 //!  * [`dbfield_repack`] — db-field constants re-pack through the target packing
 //!    (handled structurally by the IR's [`crate::port::ir::cs2::Operand::DbFieldConst`]
@@ -33,18 +33,11 @@ use crate::port::ir::cs2::{Cs2Ir, Insn, Operand};
 
 use renumber::Rebuilder;
 
-/// 948-only single-int-pop component / stylesheet opcodes 910 has no equivalent
-/// for. They set cosmetic component state (toggle / enabled / feedback /
-/// stylesheet) absent from the 910 component model, so they neutralise to a
-/// stack-neutral `pop_int_discard`. Mirrors `UNMAPPED_POP1_INT_OPS` in the Python.
-pub const UNMAPPED_POP1_INT_OPS: &[&str] = &[
-    "cc_setstylesheet",
-    "cc_setenabled",
-    "cc_setfeedbackmode",
-    "cc_button_setcantoggle",
-    "cc_button_settoggled",
-    "cc_check_set",
-];
+/// Source-only single-int-pop component opcodes for which the compatibility
+/// client still has no handler. Keep this list restricted to genuine target
+/// capability gaps: stylesheet, button-toggle, and check-state handlers now
+/// have explicit 910 compatibility opcodes and must survive lowering.
+pub const UNMAPPED_POP1_INT_OPS: &[&str] = &[];
 
 /// `enum` → `_enum` (910 names the lookup `_enum`). Zero-shift, in place.
 pub fn enum_rename(ir: &mut Cs2Ir) {
@@ -187,7 +180,8 @@ fn field_two_before(code: &[Insn], i: usize) -> Option<crate::port::ir::cs2::DbF
     }
 }
 
-/// 948-only single-int-pop opcodes → `pop_int_discard`. Zero-shift, in place.
+/// Unsupported source-only single-int-pop opcodes → `pop_int_discard`.
+/// Zero-shift, in place.
 pub fn unmapped_pop1_neutralise(ir: &mut Cs2Ir) {
     for insn in &mut ir.code {
         if UNMAPPED_POP1_INT_OPS.contains(&insn.op.as_str()) {
@@ -279,25 +273,29 @@ pub fn common_rebuild(ir: &mut Cs2Ir) -> Result<()> {
     Ok(())
 }
 
-/// `db_find` arity: 948's `db_find` pops `(field, key, tuple)`; 910's pops only
-/// `(field, key)`. The dangling tuple-index push (`push_constant_string int:0`)
-/// immediately before a `db_find` becomes a zero-shift `branch <db_find_index>`
-/// fall-through. Mirrors the Python db_find loop. Errors if a `db_find` is not so
-/// preceded (an un-handled arity form).
+/// `db_find` / `db_find_refine` arity: modern builds pop `(field, key, tuple)`;
+/// 910 pops only `(field, key)`. The dangling tuple-index push
+/// (`push_constant_string int:0`) immediately before either command becomes a
+/// zero-shift `branch <find_index>` fall-through. Errors if a find command is not
+/// preceded by the expected tuple selector.
 pub fn dbfind_drop_tuple(ir: &mut Cs2Ir) -> Result<()> {
     let len = ir.code.len();
     for i in 0..len {
-        if ir.code[i].op == "db_find" {
+        if matches!(ir.code[i].op.as_str(), "db_find" | "db_find_refine") {
             let Some(prev) = i.checked_sub(1) else {
-                bail!("db_find at instr 0 has no tuple-index push to drop");
+                bail!(
+                    "{} at instr 0 has no tuple-index push to drop",
+                    ir.code[i].op
+                );
             };
             if !is_typed_int_const(&ir.code[prev], 0) {
                 bail!(
-                    "db_find at instr {i} not preceded by a tuple-index `push int:0`: {:?}",
-                    ir.code[prev].op
+                    "{} at instr {i} not preceded by a tuple-index `push int:0`: {:?}",
+                    ir.code[i].op,
+                    ir.code[prev].op,
                 );
             }
-            // Zero-shift: rewrite the push to a fall-through branch to db_find.
+            // Zero-shift: rewrite the push to a fall-through branch to the find.
             ir.code[prev] = Insn {
                 op: "branch".to_string(),
                 operand: Operand::Jump(i as i32),
@@ -417,6 +415,33 @@ mod tests {
         let mut x = ir(vec![Insn::bare("enum")]);
         enum_rename(&mut x);
         assert_eq!(x.code[0].op, "_enum");
+    }
+
+    #[test]
+    fn supported_modern_ui_ops_survive_unmapped_neutralisation() {
+        let mut x = ir(vec![
+            Insn::bare("cc_setenabled"),
+            Insn::bare("cc_setfeedbackmode"),
+            Insn::bare("cc_setstylesheet"),
+            Insn::bare("cc_button_setcantoggle"),
+            Insn::bare("cc_button_settoggled"),
+            Insn::bare("cc_check_set"),
+        ]);
+        unmapped_pop1_neutralise(&mut x);
+        assert_eq!(
+            x.code
+                .iter()
+                .map(|insn| insn.op.as_str())
+                .collect::<Vec<_>>(),
+            vec![
+                "cc_setenabled",
+                "cc_setfeedbackmode",
+                "cc_setstylesheet",
+                "cc_button_setcantoggle",
+                "cc_button_settoggled",
+                "cc_check_set",
+            ]
+        );
     }
 
     fn db_field_const(table: u32, column: u32, tuple: u32) -> Insn {

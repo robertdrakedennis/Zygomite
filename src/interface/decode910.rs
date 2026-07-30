@@ -4,14 +4,9 @@
 //!
 //! The 910 decoder is a LINEAR, `version`-byte-led decoder whose field set is
 //! gated up to a maximum handled version of **9**. It implements per-`type` bodies
-//! for the primitives {0,3,4,5,6,9} and — since 2026-06-24 — the static composite
-//! family {10 button, 12 check, 13 input, 15 grid, 16 list, 26 crmview}, which are
-//! carried natively. Only the **panel** (type 11) has no body here; feeding a raw
-//! panel body to this mirror reproduces the live crash the client hits — the stream
-//! misaligns and the trailing op-name section reads a bogus index, an
-//! `ArrayIndexOutOfBoundsException` at `Component.decode:973`. Here that surfaces
-//! as [`Decode910Error::OpnameIndexOutOfBounds`] (or an out-of-bounds packet
-//! read), never a panic.
+//! for the primitives {0,3,4,5,6,9} and the static composite family
+//! {10 button, 11 panel, 12 check, 13 input, 15 grid, 16 list, 26 crmview}, which
+//! are carried natively.
 //!
 //! The transcoder ([`super::transcode`]) re-encodes each component to exactly the
 //! bytes this mirror reads at `version = 9`; a re-encoded component is correct iff
@@ -156,12 +151,10 @@ pub fn decode_component_910(bytes: &[u8]) -> std::result::Result<Decoded910, Dec
 
     // ── type bodies (Component.decode:825-921) ──
     // Primitives {0,3,4,5,6,9} plus the static composite family the 910 client
-    // gained decoders for (2026-06-24): {10 button, 12 check, 13 input, 15 grid,
+    // gained decoders for: {10 button, 11 panel, 12 check, 13 input, 15 grid,
     // 16 list, 26 crmview}. Each composite arm mirrors
     // `super::transcode::segment`'s field walk for that type exactly (the body is
-    // the donor body carried verbatim, so the walks must agree to the byte). Only
-    // type 11 (panel) has no 910 body and falls through to `_ => {}` — it is never
-    // emitted natively (the lowering downcodes it to a primitive first).
+    // the donor body carried verbatim, so the walks must agree to the byte).
     match type_id {
         0 => decode_layer_910(&mut p, version)?,
         5 => decode_graphic_910(&mut p, version, &mut out)?,
@@ -170,6 +163,7 @@ pub fn decode_component_910(bytes: &[u8]) -> std::result::Result<Decoded910, Dec
         3 => decode_rect_910(&mut p)?,
         9 => decode_line_910(&mut p)?,
         10 => decode_button_910(&mut p, version, &mut out)?,
+        11 => decode_panel_910(&mut p)?,
         12 => decode_check_910(&mut p, version, &mut out)?,
         13 => decode_input_910(&mut p, version, &mut out)?,
         15 => decode_grid_910(&mut p)?,
@@ -547,6 +541,15 @@ fn decode_button_910(
     let _colour = eof(p.g4s())?;
     decode_sprite_part_910(p, version, out)?;
     decode_text_part_910(p, version, out)?;
+    Ok(())
+}
+
+/// type 11 panel — scroll width/height, vertical flag, and child spacing.
+fn decode_panel_910(p: &mut Packet<'_>) -> std::result::Result<(), Decode910Error> {
+    let _scroll_width = eof(p.g2())?;
+    let _scroll_height = eof(p.g2())?;
+    let _vertical = eof(p.g1())?;
+    let _child_spacing = eof(p.g1())?;
     Ok(())
 }
 

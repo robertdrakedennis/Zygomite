@@ -50,23 +50,24 @@ fn extract_real_registry_invariants() {
     let switch = parse_switch(&switch_src, &switch_path).expect("parse switch");
 
     // 1,505 contiguous case labels 0..=1504 (1,432 base + 9 Tier-1 dynamic-create
-    // opcodes at 1432..=1440, see docs/plans/dynamic-ui-design-A.md §3; + 56 Tier-2
-    // static-list opcodes at 1441..=1496, see docs/plans/dynamic-ui-tier2-list.md —
+    // opcodes at 1432..=1440; + 56 Tier-2 static-list opcodes at 1441..=1496 —
     // the cc_list_*/if_list_* families, 28 each; + the 2 list/dropdown SELECT-hook
     // opcodes `cc_setondropdownselect` (1497) and `if_setondropdownselect` (1498)
-    // landed 2026-06-18, see docs/plans/dynamic-ui-tier2-list.md → onlistselect; + the
+    // landed 2026-06-18 → onlistselect; + the
     // 2 stylesheet-apply opcodes `cc_setstylesheet` (1499) and `if_setstylesheet` (1500)
-    // landed 2026-06-19, see reclass-data/docs/binary/cs2-ops/cc_setstylesheet.md; + the
+    // landed 2026-06-19; + the
     // 4 radiogroup opcodes `cc/if_radiogroup_addoption` (1501/1502) and
-    // `cc/if_radiogroup_setoptionselected` (1503/1504) landed 2026-06-20, see
-    // reclass-data/docs/binary/cs2-ops/cc_if_radiogroup.md — the ritual multi-focus selector);
+    // `cc/if_radiogroup_setoptionselected` (1503/1504) landed 2026-06-20 — the ritual multi-focus selector);
     // + the 254 composite cc_/if_ opcodes for the 16 native composite components
     // (button/check/input/slider/combo + grid/carousel/pagedcarousel/pagedlayer/crmview/
     // cutscenelayer/modelgroup/radialprogressoverlay/groupbox) at sparse synthetic slots in
     // 1505..=2006, landed 2026-06-24 (wave-1+wave-2+groupbox; the server emits matching ids).
+    // + 12 common-component operations required by the 949 ritual closure at
+    // 1533..=1544 (stylesheet get, enabled/feedback, scrollbar setup/visibility,
+    // and button-click hooks; cc/if pairs).
     // Each carries id_948 (native 948 wire id) so migrate-script renumbers donor scripts onto
-    // the synthetic slot — no component downcode required (reclass-data cs2-ops composite docs).
-    assert_eq!(switch.case_count, 1759, "case_count");
+    // the synthetic slot — no component downcode required.
+    assert_eq!(switch.case_count, 1771, "case_count");
     let ids: Vec<u16> = switch.dispatches.keys().copied().collect();
     assert_eq!(*ids.first().unwrap(), 0);
     assert_eq!(*ids.last().unwrap(), 2006);
@@ -76,7 +77,7 @@ fn extract_real_registry_invariants() {
         assert_eq!(expected, actual, "base ids must be contiguous 0..=1504");
     }
     let composite_ids: Vec<u16> = ids.iter().copied().filter(|&id| id > 1504).collect();
-    assert_eq!(composite_ids.len(), 254, "254 composite synthetic-slot opcodes");
+    assert_eq!(composite_ids.len(), 266, "266 synthetic-slot UI opcodes");
     assert!(
         composite_ids.iter().all(|&id| (1505..=2006).contains(&id)),
         "composite ids must lie in 1505..=2006"
