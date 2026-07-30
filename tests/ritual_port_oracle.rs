@@ -5,15 +5,15 @@
 //! *.asm.ts` BYTE-FOR-BYTE — the regression oracle that gates retiring
 //! `build-ritual-scripts.py`.
 //!
-//! The donor (948) scripts are decoded from the flat 948 cache
-//! (`cache/unpacked/948`); the test SKIPS cleanly when that cache is absent (CI
+//! The ritual donor scripts are decoded from the flat 949 cache
+//! (`cache/unpacked/949`); the test SKIPS cleanly when that cache is absent (CI
 //! without the donor corpus), exactly like the other cache-gated oracles.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use rs3_cache_rs::cache::FlatCache;
-use rs3_cache_rs::constants::ARCHIVE_CLIENTSCRIPTS;
+use rs3_cache_rs::constants::{ARCHIVE_CLIENTSCRIPTS, ARCHIVE_CONFIG};
 use rs3_cache_rs::port::book::BuildDescriptor;
 use rs3_cache_rs::port::ritual::{self, PortedScript};
 use rs3_cache_rs::port::{lodestone, material_storage, relic};
@@ -46,6 +46,16 @@ fn donor_948_cache() -> Option<PathBuf> {
     default.join("255").is_dir().then_some(default)
 }
 
+/// The flat 949 ritual donor cache, or `None` (skip) when absent.
+fn donor_949_cache() -> Option<PathBuf> {
+    if let Ok(path) = std::env::var("RS3_CACHE_DIR_949") {
+        let p = PathBuf::from(path);
+        return p.join("255").is_dir().then_some(p);
+    }
+    let default = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cache/unpacked/949");
+    default.join("255").is_dir().then_some(default)
+}
+
 /// The flat 910 base cache, or `None` (skip) when absent.
 fn base_910_cache() -> Option<PathBuf> {
     if let Ok(path) = std::env::var("RS3_CACHE_DIR_910") {
@@ -58,21 +68,25 @@ fn base_910_cache() -> Option<PathBuf> {
 
 #[test]
 fn cs2_port_reproduces_committed_ritual_scripts_byte_for_byte() {
-    let Some(cache_dir) = donor_948_cache() else {
-        eprintln!("skipping ritual port oracle: flat 948 cache absent (set RS3_CACHE_DIR_948)");
+    let Some(cache_dir) = donor_949_cache() else {
+        eprintln!("skipping ritual port oracle: flat 949 cache absent (set RS3_CACHE_DIR_949)");
         return;
     };
 
-    let cache = FlatCache::open(&cache_dir).expect("open 948 cache");
+    let cache = FlatCache::open(&cache_dir).expect("open 949 cache");
     let index = cache
         .archive_index(ARCHIVE_CLIENTSCRIPTS)
         .expect("clientscripts index");
-    let book_948 = OpcodeBook::load(&data_dir(), 948, 1).expect("948 opcode book");
-    let d948 = BuildDescriptor::load(&data_dir(), 948).expect("948 descriptor");
+    let book_949 = OpcodeBook::load(&data_dir(), 949, 1).expect("949 opcode book");
+    let d949 = BuildDescriptor::load(&data_dir(), 949).expect("949 descriptor");
     let d910 = BuildDescriptor::load(&data_dir(), 910).expect("910 descriptor");
 
-    let source = ritual::cache_source(&cache, &index, &book_948);
-    let ported = ritual::port_ritual_scripts(&source, &d948, &d910)
+    let source = ritual::cache_source(&cache, &index, &book_949);
+    let config_index = cache
+        .archive_index(ARCHIVE_CONFIG)
+        .expect("949 config index");
+    let tables = ritual::dbtable_cache_source(&cache, &config_index);
+    let ported = ritual::port_ritual_scripts_for_build(&source, &tables, &d949, &d910, 949)
         .expect("port ritual scripts through the layer");
 
     // Map out_id → committed file text, asserting each ported listing matches.

@@ -19,7 +19,8 @@ use crate::cache::FlatCache;
 use crate::constants::ARCHIVE_CLIENTSCRIPTS;
 use crate::error::{Context, Result};
 use crate::explain_transitive::{
-    MapScriptSource, SetRoster, TransitiveScripts, script_callees, transitive_script_closure,
+    MapScriptSource, SetRoster, TransitiveScripts, hook_callees, script_callees,
+    transitive_script_closure,
 };
 use crate::interface::component::{
     ExplainedInterface, decode_interface_group_raw, explain_interface_group,
@@ -204,7 +205,15 @@ fn donor_script_source(
             return Vec::new();
         };
         match decode_script(data, &opcode_book, build) {
-            Ok(script) => script_callees(&script),
+            // Two edge kinds: `gosub_with_params` targets AND `cc_seton*`/`if_seton*`
+            // hook-callback script ids (pushed as plain int constants, not Script
+            // operands) — without the latter, a script reachable only as a hook
+            // callback (e.g. ritual 17805) is dropped from the splice burden.
+            Ok(script) => {
+                let mut callees = script_callees(&script);
+                callees.extend(hook_callees(&script));
+                callees
+            }
             Err(_) => Vec::new(),
         }
     };

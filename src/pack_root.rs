@@ -22,13 +22,12 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-use crate::error::{CacheError, Result};
+use crate::error::{CacheError, Context, Result};
 use crate::js5pack::PackArchive;
 
 /// Donor (948-all) pack root, relative to the crate working dir. This is the
 /// full 948 export the runtime overlay is derived from; it holds every donor
 /// group (interfaces, fonts, configs) the overlay may not have spliced yet.
-/// Mirrors the path the plans/tests reference (`cache/rs3-cache/948-all/pack`).
 pub const DONOR_PACK_ROOT: &str = "../../cache/rs3-cache/948-all/pack";
 
 /// Outcome of resolving which pack root actually holds a requested group.
@@ -108,6 +107,104 @@ pub fn resolve(primary_root: &Path, pack_file: &str, group: u32) -> Result<Resol
         )
     };
     Err(CacheError::message(format!("{detail}; {hint}")))
+}
+
+/// Outcome of resolving which pack holds a single entity FILE within a group.
+#[derive(Debug)]
+pub struct ResolvedFile {
+    /// The pack file that held the `(group, file)`.
+    pub path: PathBuf,
+    /// `Some(message)` when the resolver fell back to the donor pack (as in
+    /// [`ResolvedPack::note`]).
+    pub note: Option<String>,
+    /// The decoded file bytes (already unpacked from the group container).
+    pub bytes: Vec<u8>,
+}
+
+/// Resolve which pack holds a specific `(group, file)` — the analogue of
+/// [`resolve`] for the id-addressed config formats (enum/dbrow), which decode a
+/// single config id that splits into `(group, file)`. Returns the chosen pack
+/// path + that file's decoded bytes + any donor-fallback note.
+///
+/// Group-level [`resolve`] is too coarse here: e.g. the Config archive group 41
+/// (`DBROWTYPE`) always exists in the runtime pack even when a specific dbrow row
+/// lives only in the donor, so a group check would never fall back. This checks
+/// FILE presence. Tries `primary_root` first, then the donor (unless the primary
+/// IS the donor); on miss, errors precisely — distinguishing a missing pack
+/// file, an absent group, and an absent file within a present group.
+pub fn resolve_file(
+    primary_root: &Path,
+    pack_file: &str,
+    group: u32,
+    file: u32,
+) -> Result<ResolvedFile> {
+    if let Some(bytes) = read_file_in_root(primary_root, pack_file, group, file)? {
+        return Ok(ResolvedFile {
+            path: primary_root.join(pack_file),
+            note: None,
+            bytes,
+        });
+    }
+
+    let donor = Path::new(DONOR_PACK_ROOT);
+    let primary_is_donor = same_root(primary_root, donor);
+    if !primary_is_donor && let Some(bytes) = read_file_in_root(donor, pack_file, group, file)? {
+        return Ok(ResolvedFile {
+            path: donor.join(pack_file),
+            note: Some(format!(
+                "note: {pack_file} group {group} file {file} absent from {} — fell back to \
+                 donor pack {} ({pack_file})",
+                primary_root.display(),
+                donor.display()
+            )),
+            bytes,
+        });
+    }
+
+    // Neither pack has the file. Be precise about why: missing pack file vs.
+    // absent group vs. absent file within an otherwise-present group.
+    let primary_pack = primary_root.join(pack_file);
+    let detail = if !primary_pack.is_file() {
+        format!("{} does not exist", primary_pack.display())
+    } else if !root_has_group(primary_root, pack_file, group) {
+        format!("group {group} is absent from {}", primary_pack.display())
+    } else {
+        format!(
+            "group {group} file {file} is absent from {} (group {group} is present)",
+            primary_pack.display()
+        )
+    };
+    let hint = if primary_is_donor {
+        format!("the donor pack also lacks group {group} file {file}; the id may be wrong")
+    } else {
+        format!(
+            "and the donor pack lacks it too; if it lives in another pack, pass --pack-root <root> \
+             (donor is `{DONOR_PACK_ROOT}`)"
+        )
+    };
+    Err(CacheError::message(format!("{detail}; {hint}")))
+}
+
+/// Read one `(group, file)`'s decoded bytes from `pack_file` under `root`,
+/// merging the sibling `.patch.js5` (like the runtime). `Ok(None)` when the pack
+/// file, the group, or the file is absent; a corrupt pack/group is an error
+/// (surfaced, not silently treated as a miss).
+fn read_file_in_root(
+    root: &Path,
+    pack_file: &str,
+    group: u32,
+    file: u32,
+) -> Result<Option<Vec<u8>>> {
+    let path = root.join(pack_file);
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let pack = PackArchive::open_with_patch(&path)
+        .with_context(|| format!("open pack {}", path.display()))?;
+    let Some(mut files) = pack.group_files(group)? else {
+        return Ok(None);
+    };
+    Ok(files.remove(&file))
 }
 
 /// Resolve a group's pack like [`resolve`], printing any donor-fallback note to

@@ -18,17 +18,24 @@
 //! So the IR carries the header (sans the version + type bytes, which it models
 //! typed) and the tail as VERBATIM raw bytes — the encoder re-emits them
 //! unchanged — and models the body semantically: for a primitive type the raw
-//! body bytes are kept ([`Body::Raw`]); for a composite widget the recoverable
-//! text part is lifted ([`Body::Composite`]) so a downcode can re-synthesize a
-//! 910-decodable body that preserves the label. This is what lets the
-//! [`super::super::encode::interface`] back-end reproduce the committed
-//! `1224-910.dat` byte-for-byte while the lowering stays typed.
+//! body bytes are kept ([`Body::Raw`]); for a composite widget BOTH the donor body
+//! bytes (carried verbatim) and the recoverable text part are retained
+//! ([`Body::Composite`]). A target whose `Component.decode` now handles the
+//! composite ([`ComponentKind::keepable`]) re-emits the donor body verbatim
+//! (NATIVE CARRY — `header(v9) · donor body · tail`, identical to a primitive,
+//! since the segment walk has no body field gated above version 9); a target that
+//! lacks the widget (Panel) instead downcodes it, re-synthesizing a 910-decodable
+//! body from the text part (or an empty layer) and dropping the donor body. This
+//! is what lets the [`super::super::encode::interface`] back-end reproduce the
+//! committed `1224-910.dat` while the lowering stays typed.
 
 /// The semantic identity of a component, independent of the numeric `type` byte
 /// any build assigns it (plan §4.2). The primitive kinds {Layer, Rect, Text,
-/// Graphic, Model, Line} have a 910 `Component.decode` body; the composite kinds
-/// {Button, Check, Input, List, Grid, Panel, CrmView} do NOT (the 910 decoder
-/// skips their body, misaligning the stream → the `Component.decode:973` AIOOBE).
+/// Graphic, Model, Line} always have a 910 `Component.decode` body. The static
+/// composite kinds {Button, Check, Input, Grid, List, CrmView} also decode on 910
+/// now (the client gained their bodies, 2026-06-24) and are carried natively. Only
+/// {Panel} still has NO 910 decoder (the 910 decoder would skip its body,
+/// misaligning the stream → the `Component.decode:973` AIOOBE) and must be lowered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ComponentKind {
     /// type 0 — a layer / container (an interactive hotspot when it carries ops).
@@ -113,6 +120,28 @@ impl ComponentKind {
             Self::Layer | Self::Rect | Self::Text | Self::Graphic | Self::Model | Self::Line
         )
     }
+
+    /// Whether a target keeps this kind as-is (vs lowering it). Primitives always;
+    /// the client-decodable static-composite family **{Button(10), Panel(11),
+    /// Check(12), Input(13), Grid(15), List(16), CrmView(26)}** when the target's `cc_list`
+    /// capability is present (the 910 client now decodes these composite bodies, so
+    /// `keep` = `header(v9) · donor-body-verbatim · tail`, exactly like a primitive).
+    /// `cc_list` gates this whole composite-widget family, not just the list type.
+    #[must_use]
+    pub const fn keepable(self, cc_list: bool) -> bool {
+        self.is_primitive()
+            || (cc_list
+                && matches!(
+                    self,
+                    Self::Button
+                        | Self::Panel
+                        | Self::Check
+                        | Self::Input
+                        | Self::Grid
+                        | Self::List
+                        | Self::CrmView
+                ))
+    }
 }
 
 /// The text-part fields recovered from a component (a `type 4` text body or the
@@ -144,21 +173,24 @@ pub struct TextPart {
 }
 
 /// A component's body, modelled either as VERBATIM raw bytes (a primitive type
-/// the target decodes directly) or as a recovered composite-widget body (with its
-/// lifted text part + the raw body length, which the lowering drops).
+/// the target decodes directly) or as a recovered composite-widget body (the lifted
+/// text part + the donor body bytes carried verbatim).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Body {
     /// A primitive type's body, carried byte-verbatim (re-emitted unchanged).
     Raw(Vec<u8>),
     /// A composite widget's body: the recovered text part (when it had a non-empty
-    /// label, for the text downcode) plus the original body byte length (which the
-    /// lowering drops). The raw body bytes are NOT retained — a composite body is
-    /// never re-emitted as-is on a target that lacks the widget.
+    /// label, for the text downcode) plus the **donor body bytes carried verbatim**.
+    /// The raw bytes are retained so a target whose `Component.decode` now handles
+    /// the composite (`keepable`) re-emits the donor body unchanged (native carry);
+    /// a target that lacks the widget instead lowers it, dropping the body.
     Composite {
         /// The recovered text part, if the widget had one with a non-empty label.
         text: Option<TextPart>,
-        /// Number of original widget-body bytes (dropped by the lowering).
-        raw_len: usize,
+        /// The original widget-body bytes (the donor body the segment walk
+        /// delimits), carried verbatim — re-emitted for a kept composite, dropped
+        /// by the lowering for a downcoded one.
+        raw: Vec<u8>,
     },
 }
 
@@ -215,8 +247,9 @@ impl Component {
     /// [`crate::interface::transcode::segment`] (the decode source of truth) to
     /// find the header / body / tail boundaries, then splits the raw bytes into the
     /// verbatim header-tail + tail and the typed body. A primitive type keeps its
-    /// body bytes verbatim ([`Body::Raw`]); a composite widget lifts its recovered
-    /// text part ([`Body::Composite`]).
+    /// body bytes verbatim ([`Body::Raw`]); a composite widget retains BOTH its
+    /// donor body bytes (for native carry) and its recovered text part (for the
+    /// downcode fallback) in [`Body::Composite`].
     pub fn from_donor_bytes(bytes: &[u8], build: u32) -> crate::error::Result<Self> {
         use crate::interface::transcode::segment;
 
@@ -255,7 +288,7 @@ impl Component {
                     trans: tp.trans,
                     maxlines: tp.maxlines,
                 }),
-                raw_len: raw_body.len(),
+                raw: raw_body.to_vec(),
             }
         };
 

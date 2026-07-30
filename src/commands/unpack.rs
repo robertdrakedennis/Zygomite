@@ -31,7 +31,7 @@ use crate::constants::{
 };
 use crate::cutscene2d::decode as decode_cutscene2d;
 use crate::fixture::ensure_archive_complete;
-use crate::map::{decode_chunk_instance_stream, decode_map_square, decode_map_square_best_effort};
+use crate::map::{decode_chunk_instance_stream, decode_map_square};
 use crate::vfx::decode as decode_vfx;
 
 /// Options for `unpack`.
@@ -40,7 +40,7 @@ pub struct UnpackOpts {
     pub out_dir: PathBuf,
     pub sample_models: bool,
     pub skip_audio: bool,
-    pub best_effort_maps: bool,
+    pub best_effort_chunk_instances: bool,
     pub max_audio_files: Option<usize>,
 }
 
@@ -50,7 +50,7 @@ pub fn run(ctx: &CommandContext, opts: UnpackOpts) -> Result<()> {
         out_dir,
         sample_models,
         skip_audio,
-        best_effort_maps,
+        best_effort_chunk_instances,
         max_audio_files,
     } = opts;
     let cache = ctx.cache();
@@ -127,7 +127,14 @@ pub fn run(ctx: &CommandContext, opts: UnpackOpts) -> Result<()> {
         )?;
     }
 
-    run_top_level_exports(cache, tar_path, data_dir, &out_dir, build, best_effort_maps)?;
+    run_top_level_exports(
+        cache,
+        tar_path,
+        data_dir,
+        &out_dir,
+        build,
+        best_effort_chunk_instances,
+    )?;
 
     Ok(())
 }
@@ -138,7 +145,7 @@ fn run_top_level_exports(
     data_dir: &Path,
     out_dir: &Path,
     build: u32,
-    best_effort_maps: bool,
+    best_effort_chunk_instances: bool,
 ) -> Result<()> {
     let hash_names = load_other_names_map(data_dir)?;
 
@@ -222,19 +229,13 @@ fn run_top_level_exports(
     )
     .context("export uianim group")?;
 
-    export_mapsquares_json(
-        cache,
-        tar_path,
-        &out_dir.join("maps"),
-        build,
-        best_effort_maps,
-    )
-    .context("export mapsquares")?;
+    export_mapsquares_json(cache, tar_path, &out_dir.join("maps"), build)
+        .context("export mapsquares")?;
     export_chunk_instances_json(
         cache,
         tar_path,
         &out_dir.join("chunk-instances"),
-        best_effort_maps,
+        best_effort_chunk_instances,
     )
     .context("export chunk instances")?;
     export_defaults_text(
@@ -451,7 +452,6 @@ fn export_mapsquares_json(
     tar_path: &Path,
     out_dir: &Path,
     build: u32,
-    best_effort: bool,
 ) -> Result<usize> {
     if ensure_archive_complete(cache.root(), tar_path, ARCHIVE_MAPSQUARES).is_err() {
         return Ok(0);
@@ -465,13 +465,8 @@ fn export_mapsquares_json(
         let files = cache.group_files_with_index(&index, ARCHIVE_MAPSQUARES, *group)?;
         let square_x = group & 0b111_1111;
         let square_z = group >> 7;
-        let decoded = if best_effort {
-            decode_map_square_best_effort(&files, build)
-        } else {
-            decode_map_square(&files, build).with_context(|| {
-                format!("decode mapsquare group {group} ({square_x}_{square_z})")
-            })?
-        };
+        let decoded = decode_map_square(&files, build)
+            .with_context(|| format!("decode mapsquare group {group} ({square_x}_{square_z})"))?;
         let path = out_dir.join(format!("{square_x}_{square_z}.json"));
         write_json(&path, &decoded)?;
         count += 1;

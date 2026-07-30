@@ -1,4 +1,4 @@
-//! The semantic 948→910 port layer (plan: `plans/tooling/semantic-port-layer.md`).
+//! The semantic 948→910 port layer.
 //!
 //! A correct-by-construction cross-version compiler that replaces the ad-hoc
 //! Python script porters and the after-the-fact gates:
@@ -24,6 +24,7 @@
 
 pub mod book;
 pub mod config;
+pub mod emotes;
 pub mod encode;
 pub mod interface;
 pub mod ir;
@@ -31,6 +32,7 @@ pub mod lodestone;
 pub mod lower;
 pub mod material_storage;
 pub mod plan;
+pub mod portal_nexus;
 pub mod relic;
 pub mod represent;
 pub mod ritual;

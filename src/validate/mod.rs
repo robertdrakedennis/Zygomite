@@ -292,7 +292,8 @@ impl<'a> Cs2Validator<'a> {
         let mut stacks = TypedStacks::new();
 
         for (i, instr) in script.code.iter().enumerate() {
-            let effect = self.stack_effect_for(instr, script_catalog, script_signatures);
+            let effect =
+                self.stack_effect_for(instr, &script.code, i, script_catalog, script_signatures);
 
             Self::apply_int_pop(&mut stacks, effect.pops_int, i, report);
             Self::apply_obj_pop(&mut stacks, effect.pops_obj, i, report);

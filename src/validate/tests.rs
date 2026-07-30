@@ -1771,3 +1771,142 @@ fn worldlist_helpers_use_source_backed_stack_effects() -> crate::error::Result<(
     );
     Ok(())
 }
+
+/// A single-column int-tuple dbtable entry (the schema the validator reads to model
+/// `db_getfield`'s tuple push count). `types` are `ScriptVarType` ids (all int-based).
+fn int_dbtable(id: u32, column: u8, types: Vec<u16>) -> crate::config::DbTableEntry {
+    crate::config::DbTableEntry {
+        id,
+        columns: vec![crate::config::DbTableColumn {
+            column,
+            tuple_types: types,
+            defaults: Vec::new(),
+        }],
+    }
+}
+
+/// The canonical wire shape for reading a db column:
+/// `push <row>; push_constant_string int:<fieldId>; push <index>; db_getfield`.
+fn db_getfield_code(field_id: i32) -> Vec<Instruction> {
+    vec![
+        Instruction {
+            opcode: 0,
+            command: "push_int_local".to_string(),
+            operand: Operand::Local(0),
+        },
+        Instruction {
+            opcode: 0,
+            command: "push_constant_string".to_string(),
+            operand: Operand::Int(field_id),
+        },
+        Instruction {
+            opcode: 0,
+            command: "push_int_local".to_string(),
+            operand: Operand::Local(1),
+        },
+        Instruction {
+            opcode: 0,
+            command: "db_getfield".to_string(),
+            operand: Operand::Byte(0),
+        },
+    ]
+}
+
+/// `db_getfield`'s stack effect is arity-aware: when the field-id constant is visible
+/// AND the donor dbtable schema yields an all-int tuple, it models the exact int push
+/// count instead of one conservative unknown. When the table/column is absent it
+/// stays conservative. This is what lets the stack checker reason about per-element
+/// db reads (and surfaces an arity-unaware lowering as a stack imbalance).
+#[test]
+fn db_getfield_stack_effect_is_schema_arity_aware() -> crate::error::Result<()> {
+    const BUILD: u32 = 910;
+    // 910 packing: table<<8 | column. Table 235 col 3 = (obj,int,int) → arity 3.
+    let field_id = (235_i32 << 8) | 3;
+
+    let mut ctx = build_ctx(BUILD, &[])?;
+    // obj=33, int=0 — both int-based; arity = 3 elements.
+    ctx.dbtables
+        .insert(235, int_dbtable(235, 3, vec![33, 0, 0]));
+
+    let validator = Cs2Validator::new(&ctx);
+    let catalog = crate::transpile::ScriptCatalog::default();
+    let sigs = HashMap::new();
+
+    // Resolved: pops the 3 input ints, pushes the whole 3-int tuple (exact, not unknown).
+    let code = db_getfield_code(field_id);
+    let effect = validator.stack_effect_for(&code[3], &code, 3, &catalog, &sigs);
+    assert_eq!(effect.pops_int, 3, "db_getfield pops (row, field, index)");
+    assert_eq!(
+        effect.pushes_int, 3,
+        "models the 3-element int tuple exactly"
+    );
+    assert_eq!(
+        effect.pushes_unknown, 0,
+        "no conservative unknown when the schema resolves"
+    );
+
+    // Unknown table → conservative single-unknown push (cannot resolve arity).
+    let unknown_code = db_getfield_code((9999_i32 << 8) | 1);
+    let unknown = validator.stack_effect_for(&unknown_code[3], &unknown_code, 3, &catalog, &sigs);
+    assert_eq!(unknown.pops_int, 3);
+    assert_eq!(unknown.pushes_int, 0);
+    assert_eq!(
+        unknown.pushes_unknown, 1,
+        "absent schema stays conservative (one unknown result)"
+    );
+    Ok(())
+}
+
+/// End-to-end: a CORRECT whole-tuple read consumed element-by-element (3 pops for a
+/// 3-int tuple) validates with NO underflow under the arity-aware model — the old
+/// conservative `pushes_unknown:1` model supplied only one value and falsely
+/// underflowed the 2nd/3rd pop. Proves the schema-aware push count lets the checker
+/// reason about per-element db reads instead of bailing to "unknown".
+#[test]
+fn db_getfield_whole_tuple_consumed_per_element_balances() -> crate::error::Result<()> {
+    const BUILD: u32 = 910;
+    let script_id = 361_u32 << 16;
+    let field_id = (235_i32 << 8) | 3; // arity 3
+
+    let script = CompiledScript {
+        name: Some("[proc,db_getfield_tuple]".to_string()),
+        local_count_int: 4,
+        local_count_object: 0,
+        local_count_long: 0,
+        argument_count_int: 0,
+        argument_count_object: 0,
+        argument_count_long: 0,
+        code: {
+            // read the (obj,int,int) tuple, then pop all 3 elements (item/qty/focusId).
+            let mut code = db_getfield_code(field_id);
+            for slot in 1..=3 {
+                code.push(Instruction {
+                    opcode: 0,
+                    command: "pop_int_local".to_string(),
+                    operand: Operand::Local(slot),
+                });
+            }
+            code.push(Instruction {
+                opcode: 0,
+                command: "return".to_string(),
+                operand: Operand::Byte(0),
+            });
+            code
+        },
+    };
+
+    let mut ctx = build_ctx(BUILD, &[(script_id, script)])?;
+    ctx.dbtables
+        .insert(235, int_dbtable(235, 3, vec![33, 0, 0]));
+    let report = Cs2Validator::new(&ctx).validate(script_id);
+
+    assert!(
+        !report
+            .errors
+            .iter()
+            .any(|e| matches!(e, ValidationError::StackUnderflow { .. })),
+        "the 3-element tuple should satisfy all 3 pops; got errors={:?}",
+        report.errors,
+    );
+    Ok(())
+}

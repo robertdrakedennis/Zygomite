@@ -30,6 +30,37 @@ fn decodes_raw_loc_variant_shapes() {
 }
 
 #[test]
+fn preserves_unresolved_npc_handler_stream() {
+    let mut files = BTreeMap::new();
+    files.insert(2, vec![2, 0xAA, 0xBB, 0xCC]);
+
+    let decoded = decode_map_square(&files, 949).expect("NPC handler stream");
+    let spawns = decoded.npc_spawns.expect("NPC spawn data");
+
+    assert_eq!(2, spawns.declared_count);
+    assert_eq!(vec![0xAA, 0xBB, 0xCC], spawns.handler_stream);
+    assert!(!spawns.semantic_status.type_ids_decoded);
+    assert!(!spawns.semantic_status.handler_payloads_decoded);
+}
+
+#[test]
+fn collects_map_dependencies_from_the_full_mapsv2_model() {
+    let mut landscape = vec![0x05, 0, 3, 5];
+    landscape.extend(repeat_n(0, 4 * 64 * 64 - 1));
+    let mut files = BTreeMap::new();
+    files.insert(0, vec![1, 1, 0, 0, 0]);
+    files.insert(3, landscape);
+
+    let references = decode_map_square(&files, 949)
+        .expect("MAPSV2 dependencies")
+        .references();
+
+    assert_eq!(vec![0], references.loc_ids);
+    assert_eq!(vec![2], references.floor_overlay_ids);
+    assert_eq!(vec![4], references.floor_underlay_ids);
+}
+
+#[test]
 fn decodes_map_file5_metadata_header() {
     let mut files = BTreeMap::new();
     let mut payload = vec![b'j', b'a', b'g', b'x', 1, 3];
@@ -42,14 +73,14 @@ fn decodes_map_file5_metadata_header() {
         .map_file5_terrain_metadata
         .expect("map file 5 terrain metadata");
 
-    assert_eq!("current947TerrainMetadata", terrain.format);
-    assert_eq!("current947TerrainMetadata", metadata.format);
+    assert_eq!("mapsv2TerrainMetadata", terrain.format);
+    assert_eq!("mapsv2TerrainMetadata", metadata.format);
     assert_eq!(
-        "direct maps archive file 5 terrain/config-id metadata",
+        "direct maps archive file 5 terrain underlay/overlay metadata",
         terrain.semantic_status.role
     );
     assert_eq!(
-        "not proven by current 947 evidence",
+        "config ownership proven; renderer-side application remains unresolved",
         terrain.semantic_status.runtime_application
     );
     assert_eq!(1, terrain.summary.level_count);
@@ -64,7 +95,7 @@ fn decodes_map_file5_metadata_header() {
         terrain
             .warnings
             .iter()
-            .any(|warning| warning.contains("decoded metadata only"))
+            .any(|warning| warning.contains("decoded underlay/overlay metadata only"))
     );
     assert_eq!(vec![b'j', b'a', b'g', b'x', 1], terrain.header);
     assert_eq!(1, terrain.levels.len());
@@ -225,6 +256,17 @@ fn decodes_current_environment_sky_reflection_and_colour_grading() {
     assert_eq!(22, env.colour_remap.packet_pairs[1].texture);
     assert_f32_eq(0.5, env.light_probe.unknown1);
     assert_f32_eq(3.0, env.light_probe.unknown2.z);
+    assert_eq!(None, env.revision_949_tail);
+
+    files.get_mut(&6).expect("environment file").push(7);
+    let decoded_949 = decode_map_square(&files, 949).expect("revision-949 environment");
+    assert_eq!(
+        Some(7),
+        decoded_949
+            .environment
+            .expect("environment data")
+            .revision_949_tail
+    );
 }
 
 #[test]
@@ -259,6 +301,7 @@ fn decodes_water_patch() {
     assert_f32_eq(1.0, decoded.water[0].rotation.x);
     assert!((0.14 - decoded.water[0].tail_transform_x).abs() < f32::EPSILON);
     assert!((-0.16 - decoded.water[0].tail_transform_z).abs() < f32::EPSILON);
+    assert_eq!(vec![9], decoded.references().water_type_ids);
 }
 
 #[test]

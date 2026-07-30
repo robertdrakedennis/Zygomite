@@ -6,8 +6,7 @@
 //! does so by **rule** — no registry: `enum_getoutputcount` → strip underscores →
 //! `enumgetoutputcount`; `cc_x`/`if_x` → `UI.<sanitize_camel(x)>`; `~name` → `Call(name)`; `$int4`
 //! plus the header arg-counts → `local_int_2`. Because both surfaces produce the same IR, the
-//! existing byte-fidelity gate validates the round-trip. See
-//! `plans/tooling/cs2-runescript-decompiler.md` (G1.3).
+//! existing byte-fidelity gate validates the round-trip.
 
 use super::ast::{
     ArgumentVariable, ArrayAccess, BigIntLiteral, BinaryOp, BinaryOperation, BooleanLiteral,

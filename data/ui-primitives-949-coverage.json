@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "provenance": {
+    "alerionClientCommit": "c8c57e693caec45f6c4e28adad41d459496b60d7",
+    "reclassDataCommit": "a2afc4c6b9f7566f77d40b486572212e7d6cd7a3",
+    "cs2DumpsCommit": "506df04a00af646be52874acf6516d6057977905",
+    "binary": "rs2client.949-1.gzf",
+    "opcodeSnapshot": "data/opcodes-949.txt"
+  },
+  "opcodes": {
+    "totalUiNames949": 387,
+    "mappedUiNames": 377,
+    "coveragePercent": 97.42,
+    "missing": [
+      "cc_setobject_long",
+      "if_setobject_highres",
+      "if_setobject_long",
+      "cc_setobject_highres",
+      "if_setonstoretransmit",
+      "if_setonhook46",
+      "cc_anim_play",
+      "cc_anim_kill",
+      "cc_unknown1",
+      "cc_unknown2"
+    ],
+    "registryUiCommandsWithoutExplicitStackMetadata": 173
+  },
+  "resources": {
+    "stylesheetGroups": 321,
+    "spriteSources": 140,
+    "spriteBaseCollisions": 51,
+    "spriteIdentityAllocations": 89,
+    "spritePatchGroups": 133,
+    "fontSources": 10,
+    "fontPatchGroups": 20,
+    "allocationEnd": 61060
+  },
+  "components": [
+    {
+      "type": 0,
+      "name": "layer",
+      "decode": "native",
+      "render": "native",
+      "input": "native",
+      "note": "910 base container",
+      "renderMethodPresent": true,
+      "styleArmPresent": false
+    },
+    {
+      "type": 2,
+      "name": "inventory",
+      "decode": "native",
+      "render": "native",
+      "input": "native",
+      "note": "910 base primitive",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 3,
+      "name": "rectangle",
+      "decode": "native",
+      "render": "native",
+      "input": "n/a",
+      "note": "949 stylesheet rgb/alpha/fill applied",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 4,
+      "name": "text / text-button",
+      "decode": "native",
+      "render": "native",
+      "input": "native",
+      "note": "stylesheet button path retained",
+      "renderMethodPresent": false,
+      "styleArmPresent": true
+    },
+    {
+      "type": 5,
+      "name": "graphic",
+      "decode": "native",
+      "render": "native",
+      "input": "native",
+      "note": "910 base primitive",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 6,
+      "name": "model",
+      "decode": "native",
+      "render": "native",
+      "input": "native",
+      "note": "910 base primitive",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 9,
+      "name": "line",
+      "decode": "native",
+      "render": "native",
+      "input": "n/a",
+      "note": "910 base primitive",
+      "renderMethodPresent": true,
+      "styleArmPresent": false
+    },
+    {
+      "type": 10,
+      "name": "button",
+      "decode": "decoded",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "four/eight-state stylesheet chrome",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 11,
+      "name": "panel",
+      "decode": "lowered/runtime",
+      "render": "layout-only",
+      "input": "implemented",
+      "note": "axis + spacing container",
+      "renderMethodPresent": false,
+      "styleArmPresent": true
+    },
+    {
+      "type": 12,
+      "name": "check",
+      "decode": "decoded",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "eight-state sprite + label",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 13,
+      "name": "input",
+      "decode": "decoded",
+      "render": "implemented",
+      "input": "implemented-partial",
+      "note": "typing/filter/mask/caret; IME and selection ranges remain",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 14,
+      "name": "slider",
+      "decode": "runtime",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "track/notches/thumb/labels + pointer snapping",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 15,
+      "name": "grid",
+      "decode": "decoded",
+      "render": "layout-only",
+      "input": "implemented",
+      "note": "fixed-count and fixed-cell layout",
+      "renderMethodPresent": false,
+      "styleArmPresent": true
+    },
+    {
+      "type": 16,
+      "name": "list/dropdown",
+      "decode": "decoded",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "plain list + topmost dropdown focus",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 17,
+      "name": "combo",
+      "decode": "runtime",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "header/body/button + selection popup",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 18,
+      "name": "pagedlayer",
+      "decode": "runtime",
+      "render": "implemented-partial",
+      "input": "container",
+      "note": "background + child traversal; page-child gating remains",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 19,
+      "name": "pagedlayerheader",
+      "decode": "runtime child",
+      "render": "container",
+      "input": "implemented",
+      "note": "exact packed-id create/relink + active component; native global sort table absent",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 20,
+      "name": "carousel",
+      "decode": "runtime",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "text/icon entries + navigation",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 21,
+      "name": "pagedcarousel",
+      "decode": "runtime",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "page background + wrap navigation",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 22,
+      "name": "radiogroup",
+      "decode": "runtime",
+      "render": "implemented",
+      "input": "implemented",
+      "note": "min/max selection and complete option family",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 23,
+      "name": "groupbox",
+      "decode": "runtime",
+      "render": "implemented",
+      "input": "container",
+      "note": "header/content chrome + child traversal",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 24,
+      "name": "radial progress overlay",
+      "decode": "runtime",
+      "render": "implemented-partial",
+      "input": "n/a",
+      "note": "mask reveal exists; exact radial sector shader remains",
+      "renderMethodPresent": true,
+      "styleArmPresent": true
+    },
+    {
+      "type": 25,
+      "name": "unidentified",
+      "decode": "unknown",
+      "render": "missing",
+      "input": "unknown",
+      "note": "native type identity still unresolved",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 26,
+      "name": "crmview",
+      "decode": "decoded/runtime",
+      "render": "external-content missing",
+      "input": "logical only",
+      "note": "properties/targets/fonts implemented; content renderer remains",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 27,
+      "name": "cutscenelayer",
+      "decode": "runtime",
+      "render": "missing",
+      "input": "container",
+      "note": "callback/model exists; native sequence renderer remains",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    },
+    {
+      "type": 28,
+      "name": "modelgroup",
+      "decode": "runtime",
+      "render": "missing",
+      "input": "logical only",
+      "note": "camera/lighting workers exist; grouped 3D renderer remains",
+      "renderMethodPresent": false,
+      "styleArmPresent": false
+    }
+  ]
+}

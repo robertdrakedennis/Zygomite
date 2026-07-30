@@ -6,4 +6,14 @@
 //
 // Verified same opcode, different name across builds:
 //   947 `enum` (idx 1660)  ==  910 `_enum` (idx 810)   — config enum read; stack args, no inline operand.
+cc_getparam,cc_param
+cc_setondrag_canonical_10017,cc_setondrag
+cc_setonmouseover_canonical_10231,cc_setonmouseover
+cc_setparam_string_canonical_10649,cc_setparam_string
 enum,_enum
+if_getmodelyof_canonical_10104,if_getmodelyof
+if_set2dangle_canonical_10189,if_set2dangle
+if_setgraphic_canonical_2105,if_setgraphic
+if_setontargetenter_canonical_10214,if_setontargetenter
+if_setonvartransmit_canonical_10013,if_setonvartransmit
+if_setplayerhead_self_canonical_10404,if_setplayerhead_self

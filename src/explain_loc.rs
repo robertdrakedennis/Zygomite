@@ -37,8 +37,7 @@
 //! ([`crate::config::parse_loc`]), the interface component port +
 //! `explain-interface` closure ([`crate::interface`] / [`crate::explain`]), and
 //! the dep-tree catalog loader ([`crate::dep_tree::ResolverContext`]). The worked
-//! example (monolith parent 115416 → child 116440 → interface 691) is the relic
-//! system documented in `server/cache-patches/relic-system-948/README.md`.
+//! example is monolith parent 115416 → child 116440 → interface 691.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;

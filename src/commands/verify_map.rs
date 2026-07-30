@@ -10,13 +10,13 @@ use crate::cli::context::CommandContext;
 use crate::constants::ARCHIVE_MAPSQUARES;
 use crate::map::decode_map_square;
 
-/// Verify every mapsquare group decodes against the command's build.
+/// Verify every mapsquare group decodes as revision-949 MAPSV2.
 pub fn run(ctx: &CommandContext) -> Result<()> {
     let cache = ctx.cache();
-    let build = ctx.build();
     let started = Instant::now();
     let index = cache.archive_index(ARCHIVE_MAPSQUARES)?;
     let count = index.group_id.len();
+    let build = ctx.build();
     index
         .group_id
         .par_iter()

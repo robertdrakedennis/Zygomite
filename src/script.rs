@@ -618,8 +618,64 @@ pub fn decode_script(
     // unknown commands may decode with different operand sizes than the
     // actual bytecode, so the instruction count can drift.
     if version >= MIN_SCRIPT_BUILD && code.len() != code_len {
+        let first_unmapped_index = code
+            .iter()
+            .position(|instruction| instruction.command.starts_with("cmd_"));
+        let first_unmapped = first_unmapped_index.map_or_else(
+            || "none".to_string(),
+            |index| {
+                let instruction = &code[index];
+                format!(
+                    "index {index} opcode {} ({})",
+                    instruction.opcode, instruction.command
+                )
+            },
+        );
+        let mut unmapped_counts = BTreeMap::<u16, usize>::new();
+        for instruction in &code {
+            if instruction.command.starts_with("cmd_") {
+                *unmapped_counts.entry(instruction.opcode).or_default() += 1;
+            }
+        }
+        let unmapped = unmapped_counts
+            .iter()
+            .map(|(opcode, count)| format!("{opcode}x{count}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let first_unmapped_context = first_unmapped_index.map_or_else(String::new, |index| {
+            let start = index.saturating_sub(6);
+            let end = code.len().min(index + 7);
+            code[start..end]
+                .iter()
+                .enumerate()
+                .map(|(offset, instruction)| {
+                    format!(
+                        "{}:{}:{}",
+                        start + offset,
+                        instruction.opcode,
+                        instruction.command
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        });
+        let tail = code
+            .iter()
+            .enumerate()
+            .rev()
+            .take(8)
+            .map(|(index, instruction)| {
+                format!("{index}:{}:{}", instruction.opcode, instruction.command)
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect::<Vec<_>>()
+            .join(", ");
         bail!(
-            "script code length mismatch: decoded {} expected {}",
+            "script code length mismatch: decoded {} expected {}; first unmapped instruction: \
+             {first_unmapped}; unmapped opcode counts: [{unmapped}]; first-unmapped context: \
+             [{first_unmapped_context}]; decoded tail: [{tail}]",
             code.len(),
             code_len
         );

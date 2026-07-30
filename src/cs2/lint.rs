@@ -4,8 +4,7 @@
 //! These rules mirror the routine 948→910 port rewrites the relic splice applied
 //! (the relic porter `build-relic-scripts.py` was retired 2026-06-14 — the port
 //! layer's `cs2 port --closure-of-interface 691` now reproduces the committed relic
-//! listings byte-for-byte; see `plans/tooling/semantic-port-layer.md` and the
-//! oracle `tests/ritual_port_oracle.rs`). Every rewrite is expressed here as a DATA
+//! listings byte-for-byte, as checked by `tests/ritual_port_oracle.rs`). Every rewrite is expressed here as a DATA
 //! rule, keyed off the crate's 910 / 948 opcode-book registries
 //! ([`crate::script::OpcodeBook`]) so the diff stays in sync with the books:
 //!

@@ -9,9 +9,8 @@
 //!
 //! **Presentation-only — zero coupling to the byte-exact path.** Nothing here is wired into the
 //! recompile gate; it reads `StructuredScript` and produces text. The eventual RuneScript *parser*
-//! (G1.3) produces the identical `StructuredScript` `ts_parse` yields, so the existing byte-fidelity
-//! gate validates the RuneScript surface for free. See
-//! `plans/tooling/cs2-runescript-decompiler.md` (G1).
+//! parser produces the identical `StructuredScript` `ts_parse` yields, so the existing
+//! byte-fidelity gate validates the RuneScript surface for free.
 
 use super::ast::{BinaryOp, Expression, UnaryOp};
 use super::structured::{AssignmentTarget, StructuredScript, StructuredStmt, SwitchCaseStmt};

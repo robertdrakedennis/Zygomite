@@ -199,6 +199,7 @@ fn resolve_modern_font(
     pack_root: &Path,
     font: u32,
     face_override: Option<u32>,
+    size_px_override: Option<f32>,
 ) -> Result<(ExtractedFace, SizeMode, ModernFontRef)> {
     let ref_payload = read_single_file_group(pack_root, ARCHIVE_FONTMETRICS2, font)?;
     let font_ref = ModernFontRef::decode(&ref_payload)?;
@@ -217,6 +218,17 @@ fn resolve_modern_font(
                 })?;
             (face, SizeMode::Ascent(f32::from(target_ascent)))
         }
+    };
+    // An explicit `font:face:px` override forces literal Px em sizing, bypassing the
+    // fmt=1 ascent binary-search. The ascent search sizes so CAP_SAMPLE caps == target,
+    // but the baked ascent is the MAX glyph ink-top, so tall accents push the baked
+    // ascent (and line-height) ~1.3x past the donor target — too big for the layout
+    // pitch. fmt=1 fonts whose target_ascent is the donor's MAX-glyph metric (e.g. ritual
+    // font 58) want an explicit em instead; relic fonts 56/57 keep ascent mode untouched
+    // (the relic font oracle byte-locks them). See font_oracle.rs.
+    let mode = match size_px_override {
+        Some(px) => SizeMode::Px(px),
+        None => mode,
     };
     let face_payload = read_single_file_group(pack_root, ARCHIVE_TTF, face_id)?;
     let face = ExtractedFace::from_payload(face_payload)
@@ -514,7 +526,7 @@ fn run_preview(
     pack_root: &Path,
 ) -> Result<()> {
     let (metrics, atlas) = if from_modern {
-        let (face_bytes, mode, _) = resolve_modern_font(pack_root, font, face)?;
+        let (face_bytes, mode, _) = resolve_modern_font(pack_root, font, face, None)?;
         let raster = raster::rasterize(&face_bytes.bytes, mode)?;
         let m = raster.to_metrics()?;
         let atlas = raster.atlas_alpha().to_vec();
@@ -652,10 +664,11 @@ fn rasterize_one_native(
     pack_root: &Path,
     font: u32,
     face_override: Option<u32>,
+    px_override: Option<f32>,
     out_dir: &Path,
     groups: bool,
 ) -> Result<RasterReport> {
-    let (face, mode, font_ref) = resolve_modern_font(pack_root, font, face_override)?;
+    let (face, mode, font_ref) = resolve_modern_font(pack_root, font, face_override, px_override)?;
     let face_id = resolve_face_id(font, &font_ref, face_override);
     let raster: RasterFont = raster::rasterize(&face.bytes, mode)?;
     let metrics_bytes = raster.to_metrics()?.encode()?;
@@ -685,11 +698,13 @@ fn build_awt_worklist(
     pack_root: &Path,
     targets: &BTreeSet<u32>,
     face_for: &impl Fn(u32) -> Option<u32>,
+    px_for: &impl Fn(u32) -> Option<f32>,
 ) -> Result<Vec<raster_awt::AwtWorkItem>> {
     let mut items = Vec::with_capacity(targets.len());
     for &font in targets {
         let face_override = face_for(font);
-        let (face, mode, font_ref) = resolve_modern_font(pack_root, font, face_override)?;
+        let (face, mode, font_ref) =
+            resolve_modern_font(pack_root, font, face_override, px_for(font))?;
         let face_id = resolve_face_id(font, &font_ref, face_override);
         items.push(raster_awt::AwtWorkItem {
             font_id: font,
@@ -708,10 +723,11 @@ fn rasterize_awt_targets(
     pack_root: &Path,
     targets: &BTreeSet<u32>,
     face_for: &impl Fn(u32) -> Option<u32>,
+    px_for: &impl Fn(u32) -> Option<f32>,
     out_dir: &Path,
     groups: bool,
 ) -> Result<Vec<RasterReport>> {
-    let items = build_awt_worklist(pack_root, targets, face_for)?;
+    let items = build_awt_worklist(pack_root, targets, face_for, px_for)?;
     let outputs = raster_awt::rasterize_awt(&items)?;
     let mut reports = Vec::with_capacity(outputs.len());
     for out in outputs {
@@ -743,15 +759,29 @@ fn rasterize_awt_targets(
     Ok(reports)
 }
 
-fn parse_fmt1_face(specs: &[String]) -> Result<Vec<(u32, u32)>> {
+/// Parse `--fmt1-face` specs: `font:face` (ascent mode from fmt=1 metrics) or
+/// `font:face:px` (force a literal em size, bypassing the ascent search). Returns
+/// `(font, face, optional px)`.
+fn parse_fmt1_face(specs: &[String]) -> Result<Vec<(u32, u32, Option<f32>)>> {
     let mut out = Vec::new();
     for spec in specs {
-        let (font, face) = spec.split_once(':').ok_or_else(|| {
-            crate::error::CacheError::message(format!(
-                "--fmt1-face entry '{spec}' must be font:face"
-            ))
-        })?;
-        out.push((font.trim().parse()?, face.trim().parse()?));
+        let mut parts = spec.split(':');
+        let font = parts.next().and_then(|s| s.trim().parse().ok());
+        let face = parts.next().and_then(|s| s.trim().parse().ok());
+        let (Some(font), Some(face)) = (font, face) else {
+            return Err(crate::error::CacheError::message(format!(
+                "--fmt1-face entry '{spec}' must be font:face or font:face:px"
+            )));
+        };
+        let px = match parts.next() {
+            Some(s) => Some(s.trim().parse().map_err(|_| {
+                crate::error::CacheError::message(format!(
+                    "--fmt1-face entry '{spec}': px '{s}' is not a number"
+                ))
+            })?),
+            None => None,
+        };
+        out.push((font, face, px));
     }
     Ok(out)
 }
@@ -769,8 +799,14 @@ fn run_rasterize(
     let face_for = |font: u32| -> Option<u32> {
         face_overrides
             .iter()
-            .find(|(f, _)| *f == font)
-            .map(|(_, face)| *face)
+            .find(|(f, _, _)| *f == font)
+            .map(|(_, face, _)| *face)
+    };
+    let px_for = |font: u32| -> Option<f32> {
+        face_overrides
+            .iter()
+            .find(|(f, _, _)| *f == font)
+            .and_then(|(_, _, px)| *px)
     };
 
     let mut targets: BTreeSet<u32> = fonts.iter().copied().collect();
@@ -795,6 +831,7 @@ fn run_rasterize(
                 pack_root,
                 font,
                 face_for(font),
+                px_for(font),
                 out_dir,
                 groups,
             )?);
@@ -802,7 +839,7 @@ fn run_rasterize(
         reports
     } else {
         println!("rasterizer: AWT FontRaster (byte-matches the golden font groups; needs a JDK)");
-        rasterize_awt_targets(pack_root, &targets, &face_for, out_dir, groups)?
+        rasterize_awt_targets(pack_root, &targets, &face_for, &px_for, out_dir, groups)?
     };
 
     for report in &reports {
@@ -977,10 +1014,16 @@ pub fn rasterize_fonts_awt(
     let face_for = |font: u32| -> Option<u32> {
         face_overrides
             .iter()
-            .find(|(f, _)| *f == font)
-            .map(|(_, face)| *face)
+            .find(|(f, _, _)| *f == font)
+            .map(|(_, face, _)| *face)
     };
-    let items = build_awt_worklist(pack_root, fonts, &face_for)?;
+    let px_for = |font: u32| -> Option<f32> {
+        face_overrides
+            .iter()
+            .find(|(f, _, _)| *f == font)
+            .and_then(|(_, _, px)| *px)
+    };
+    let items = build_awt_worklist(pack_root, fonts, &face_for, &px_for)?;
     let outputs = raster_awt::rasterize_awt(&items)?;
     outputs
         .into_iter()

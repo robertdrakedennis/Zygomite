@@ -22,7 +22,13 @@
 			return;
 		}
 		ClientScriptCommand[] commands = values();
-		opcodeNames = new String[commands.length];
+		int maxOpcode = -1;
+		for (ClientScriptCommand command : commands) {
+			if (command.index > maxOpcode) {
+				maxOpcode = command.index;
+			}
+		}
+		opcodeNames = new String[maxOpcode + 1];
 		try {
 			for (java.lang.reflect.Field field : ClientScriptCommand.class.getDeclaredFields()) {
 				if (field.getType() == ClientScriptCommand.class) {

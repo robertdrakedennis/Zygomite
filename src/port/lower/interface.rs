@@ -5,20 +5,21 @@
 //! here is the *composite-widget downcode* — the relic/ritual pattern made a named
 //! pass instead of a hand-stub:
 //!
-//!  * [`list_to_server_driven`] — every component whose [`ComponentKind`] is a
-//!    composite widget the 910 client lacks a `Component.decode` body for (Button,
-//!    Check, Input, List/dropdown, Grid, Panel, CrmView) is lowered to a
-//!    910-decodable primitive: a [`ComponentKind::Text`] when a visible label
-//!    survives (so it still renders), else an empty interactive
-//!    [`ComponentKind::Layer`] (an invisible but fully-clickable hotspot). The
-//!    component's ops / op-cursors / hooks / params live in the common TAIL, which
-//!    is carried verbatim, so interactivity is intact and the server still drives
-//!    the action (via `setComponentEvents`). The original widget body bytes are
-//!    DROPPED — exactly what makes the stream re-alignable for the 910 decoder.
+//!  * [`list_to_server_driven`] — every component whose [`ComponentKind`] the 910
+//!    client lacks a `Component.decode` body for is lowered to a 910-decodable
+//!    primitive: a [`ComponentKind::Text`] when a visible label survives (so it
+//!    still renders), else an empty interactive [`ComponentKind::Layer`] (an
+//!    invisible but fully-clickable hotspot). The component's ops / op-cursors /
+//!    hooks / params live in the common TAIL, which is carried verbatim, so
+//!    interactivity is intact and the server still drives the action (via
+//!    `setComponentEvents`). The original widget body bytes are DROPPED — exactly
+//!    what makes the stream re-alignable for the 910 decoder.
 //!
-//! This pass is gated on the *target descriptor's* capability: when the 910 client
-//! gains the `cc_list` / composite-widget family (descriptor capability flips), the
-//! lowering is a no-op and the widgets are directly representable (plan §8).
+//! This pass is gated on the *target descriptor's* capability: post 2026-06-24 the
+//! 910 client decodes the static composite family {Button, Panel, Check, Input,
+//! Grid, List, CrmView} natively (`cc_list = true`), so
+//! [`ComponentKind::keepable`] returns true for them and the lowering is a no-op —
+//! they are carried verbatim by the encoder.
 
 use crate::error::Result;
 use crate::packet::ByteWriter;
@@ -76,14 +77,14 @@ fn downcode_component(component: &mut Component, target: &BuildDescriptor) -> Re
     // A primitive type, or a target that can already represent the composite
     // family → keep unchanged. (Only the downcode rewrites the version/body; kept
     // components are re-versioned by the encoder.)
-    if component.kind.is_primitive() || target.capabilities.cc_list {
+    if component.kind.keepable(target.capabilities.cc_list) {
         return Ok(Downcoded::Kept);
     }
 
     let from = component.kind;
     let (label, dropped) = match &component.body {
         Body::Raw(_) => (None, 0),
-        Body::Composite { text, raw_len } => (text.clone(), *raw_len),
+        Body::Composite { text, raw } => (text.clone(), raw.len()),
     };
 
     // Choose the target primitive by whether a visible label survives.
@@ -139,62 +140,47 @@ mod tests {
     }
 
     #[test]
-    fn button_with_no_label_downcodes_to_layer() {
-        let mut ir = InterfaceIr {
-            group: 0,
-            components: vec![Component {
-                version: 11,
-                kind: ComponentKind::Button,
-                name_bit: false,
-                header_tail: vec![],
-                body: Body::Composite {
+    fn static_composite_family_is_kept_native_on_910() {
+        // Button/Panel/Check/Input/Grid/List/CrmView all decode on 910 now → the lowering
+        // is a no-op (Kept) and the donor body is left intact for the encoder to
+        // emit verbatim (native carry).
+        for kind in [
+            ComponentKind::Button,
+            ComponentKind::Panel,
+            ComponentKind::Check,
+            ComponentKind::Input,
+            ComponentKind::Grid,
+            ComponentKind::List,
+            ComponentKind::CrmView,
+        ] {
+            let donor_body = vec![1u8, 2, 3, 4, 5];
+            let mut ir = InterfaceIr {
+                group: 0,
+                components: vec![Component {
+                    version: 11,
+                    kind,
+                    name_bit: false,
+                    header_tail: vec![],
+                    body: Body::Composite {
+                        text: None,
+                        raw: donor_body.clone(),
+                    },
+                    tail: vec![],
+                }],
+            };
+            let report = list_to_server_driven(&mut ir, &target_910()).expect("lower");
+            assert_eq!(report[0], Downcoded::Kept, "{kind:?} must be kept on 910");
+            // The kind is unchanged and the donor body bytes are retained verbatim.
+            assert_eq!(ir.components[0].kind, kind, "{kind:?} kind unchanged");
+            assert_eq!(
+                ir.components[0].body,
+                Body::Composite {
                     text: None,
-                    raw_len: 52,
+                    raw: donor_body
                 },
-                tail: vec![],
-            }],
-        };
-        let report = list_to_server_driven(&mut ir, &target_910()).expect("lower");
-        assert_eq!(
-            report[0],
-            Downcoded::ToLayer {
-                from: ComponentKind::Button,
-                dropped: 52
-            }
-        );
-        assert_eq!(ir.components[0].kind, ComponentKind::Layer);
-        assert!(matches!(ir.components[0].body, Body::Raw(_)));
-    }
-
-    #[test]
-    fn check_with_label_downcodes_to_text() {
-        let tp = TextPart {
-            text: "Show Locked".to_string(),
-            ..TextPart::default()
-        };
-        let mut ir = InterfaceIr {
-            group: 0,
-            components: vec![Component {
-                version: 11,
-                kind: ComponentKind::Check,
-                name_bit: false,
-                header_tail: vec![],
-                body: Body::Composite {
-                    text: Some(tp),
-                    raw_len: 58,
-                },
-                tail: vec![],
-            }],
-        };
-        let report = list_to_server_driven(&mut ir, &target_910()).expect("lower");
-        assert_eq!(
-            report[0],
-            Downcoded::ToText {
-                from: ComponentKind::Check,
-                dropped: 58
-            }
-        );
-        assert_eq!(ir.components[0].kind, ComponentKind::Text);
+                "{kind:?} donor body carried verbatim"
+            );
+        }
     }
 
     #[test]

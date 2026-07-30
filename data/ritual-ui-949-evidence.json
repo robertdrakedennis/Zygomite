@@ -1,0 +1,942 @@
+{
+  "schema_version": 1,
+  "subject": "revision-949 ritual recipe-selection UI and CS2 VM coverage",
+  "generated_on": "2026-07-29",
+  "provenance": {
+    "reclass_data_commit": "a2afc4c6b9f7566f77d40b486572212e7d6cd7a3",
+    "cs2_dumps_commit": "506df04a00af646be52874acf6516d6057977905",
+    "gamevals_revision": 949,
+    "gamevals_date": "2026-07-27",
+    "cache_revision": 949,
+    "binary_subrevision": "949-1",
+    "ghidra_program": "/target/rs2client.949-1",
+    "ghidra_reference_program": "/reference/rs2client.948-5",
+    "updater_manifest": "updater/updater_data_949-1/manifest.json"
+  },
+  "interface": {
+    "id": 1224,
+    "name": "necro_ritual_recipe_selection",
+    "component_count": 50,
+    "cache_bytes": 882,
+    "sha256_949": "80f0da3a6c2baf6226c312e626609435092a5b875ca0e5a1a5f856e734c3788e",
+    "sha256_committed_948_patch": "80f0da3a6c2baf6226c312e626609435092a5b875ca0e5a1a5f856e734c3788e",
+    "identical_to_committed_948_patch": true,
+    "direct_dependencies": {
+      "scripts": [
+        29,
+        8420,
+        10496,
+        10642,
+        13968,
+        14111,
+        16387,
+        17784,
+        17786,
+        17787,
+        17788,
+        17789,
+        17790
+      ],
+      "graphics": [
+        24449,
+        30605,
+        30606,
+        30616
+      ],
+      "fonts": [
+        58,
+        167
+      ],
+      "stylesheets": [
+        1,
+        96,
+        125
+      ],
+      "cursors": [
+        46
+      ],
+      "vars": [
+        "varplayer_11112"
+      ]
+    },
+    "named_components": {
+      "10": "name_text",
+      "17": "requirements_scroll_layer",
+      "18": "requirements_scrollbar",
+      "22": "input_header_text",
+      "24": "input_scroll_layer",
+      "25": "input_scrollbar",
+      "31": "output_scroll_layer",
+      "32": "output_scrollbar",
+      "34": "list_scroll_layer",
+      "35": "list_scrollbar",
+      "39": "filter_layer",
+      "47": "sort_filter_button_graphic",
+      "49": "filter_checkbox_locked"
+    }
+  },
+  "coverage": {
+    "full_949_corpus": {
+      "scripts_decoded": 20901,
+      "decode_errors": 0,
+      "scripts_reversibly_editable": 20127,
+      "scripts_reversibly_editable_percent": 96.2968,
+      "scripts_blocked": 774,
+      "blocked_recompile_mismatch": 712,
+      "blocked_reverse_unsupported": 62,
+      "blocked_ui_method": 54,
+      "executable_instructions": 1420032,
+      "used_opcode_mnemonics": 1256,
+      "semantically_named_opcode_mnemonics_after_this_audit": 1044,
+      "unnamed_opcode_mnemonics_after_this_audit": 212,
+      "unnamed_instruction_occurrences_after_this_audit": 915,
+      "named_instruction_occurrence_percent_after_this_audit": 99.9356,
+      "warning": "Opcode-book naming and reversible transpilation do not prove native handler semantics."
+    },
+    "native_dispatch": {
+      "table_start": "0x01449be0",
+      "table_end": "0x01452a70",
+      "initialized_slots": 2281,
+      "direct_handlers_named_in_ghidra": 189,
+      "direct_handlers_named_percent": 8.2858,
+      "warning": "This is the conservative native semantic-naming measure, not decode coverage."
+    },
+    "ritual_port_source_slice": {
+      "source_scripts": 122,
+      "executable_instructions": 5311,
+      "used_opcode_mnemonics": 112,
+      "semantically_named_opcode_mnemonics_after_this_audit": 112,
+      "semantically_named_percent_after_this_audit": 100.0,
+      "renamed_opcode": {
+        "old_name": "unk11174",
+        "new_name": "cc_getstylesheet",
+        "949_opcode": 565,
+        "native_handler": "0x003a9c70"
+      }
+    },
+    "deployed_compatibility_bundle": {
+      "assembled_scripts": 113,
+      "runtime_pack_scripts_decoded": 14514,
+      "runtime_pack_decode_failures": 0,
+      "runtime_pack_distinct_opcodes_used": 1074,
+      "runtime_pack_unknown_opcode_findings": 0,
+      "runtime_pack_known_unassigned_occurrences": 6,
+      "runtime_pack_known_unassigned_opcode_ids": [
+        79,
+        247,
+        250,
+        393
+      ],
+      "ritual_unassigned_opcode_findings": 0,
+      "runtime_validation": {
+        "script_errors": 0,
+        "trace_drops": 0
+      }
+    }
+  },
+  "closure": {
+    "method": "Static operands, gosub edges, and literal cc_seton*/if_seton* callback ids.",
+    "depth1_scripts": 13,
+    "transitive_scripts": 4797,
+    "missing_from_910": 119,
+    "signature_collisions_with_910": 19,
+    "unresolved_script_ids": [],
+    "actionable_port_source_scripts": 122,
+    "actionable_port_source_ids": [
+      1212,
+      1296,
+      1526,
+      2994,
+      2995,
+      3686,
+      5360,
+      7775,
+      7852,
+      7853,
+      7872,
+      7886,
+      7889,
+      7895,
+      7909,
+      9731,
+      10643,
+      10644,
+      10684,
+      11205,
+      13033,
+      14441,
+      14488,
+      15709,
+      15961,
+      16387,
+      16748,
+      16851,
+      16861,
+      17063,
+      17495,
+      17496,
+      17497,
+      17498,
+      17499,
+      17500,
+      17501,
+      17502,
+      17503,
+      17504,
+      17505,
+      17506,
+      17507,
+      17508,
+      17509,
+      17510,
+      17511,
+      17512,
+      17513,
+      17514,
+      17515,
+      17516,
+      17517,
+      17518,
+      17522,
+      17523,
+      17524,
+      17525,
+      17527,
+      17528,
+      17529,
+      17530,
+      17531,
+      17532,
+      17533,
+      17534,
+      17535,
+      17536,
+      17537,
+      17538,
+      17539,
+      17540,
+      17541,
+      17542,
+      17634,
+      17784,
+      17785,
+      17786,
+      17787,
+      17788,
+      17789,
+      17790,
+      17791,
+      17793,
+      17794,
+      17795,
+      17796,
+      17797,
+      17798,
+      17799,
+      17800,
+      17801,
+      17802,
+      17803,
+      17804,
+      17805,
+      17806,
+      17807,
+      17808,
+      17809,
+      17810,
+      17811,
+      17812,
+      17816,
+      17828,
+      17829,
+      17830,
+      17831,
+      18409,
+      18411,
+      18412,
+      18417,
+      18418,
+      18419,
+      18420,
+      18423,
+      18424,
+      18437,
+      18520,
+      18985,
+      19066,
+      19657
+    ],
+    "source_scripts_not_missing_from_910": [
+      1296,
+      2994,
+      11205,
+      13033,
+      16851,
+      16861
+    ],
+    "missing_scripts_not_in_current_port_source": [
+      10699,
+      10700,
+      17792
+    ],
+    "missing_ids": [
+      1212,
+      1526,
+      2995,
+      3686,
+      5360,
+      7775,
+      7852,
+      7853,
+      7872,
+      7886,
+      7889,
+      7895,
+      7909,
+      9731,
+      10643,
+      10644,
+      10684,
+      10699,
+      10700,
+      14441,
+      14488,
+      15709,
+      15961,
+      16387,
+      16748,
+      17063,
+      17495,
+      17496,
+      17497,
+      17498,
+      17499,
+      17500,
+      17501,
+      17502,
+      17503,
+      17504,
+      17505,
+      17506,
+      17507,
+      17508,
+      17509,
+      17510,
+      17511,
+      17512,
+      17513,
+      17514,
+      17515,
+      17516,
+      17517,
+      17518,
+      17522,
+      17523,
+      17524,
+      17525,
+      17527,
+      17528,
+      17529,
+      17530,
+      17531,
+      17532,
+      17533,
+      17534,
+      17535,
+      17536,
+      17537,
+      17538,
+      17539,
+      17540,
+      17541,
+      17542,
+      17634,
+      17784,
+      17785,
+      17786,
+      17787,
+      17788,
+      17789,
+      17790,
+      17791,
+      17792,
+      17793,
+      17794,
+      17795,
+      17796,
+      17797,
+      17798,
+      17799,
+      17800,
+      17801,
+      17802,
+      17803,
+      17804,
+      17805,
+      17806,
+      17807,
+      17808,
+      17809,
+      17810,
+      17811,
+      17812,
+      17816,
+      17828,
+      17829,
+      17830,
+      17831,
+      18409,
+      18411,
+      18412,
+      18417,
+      18418,
+      18419,
+      18420,
+      18423,
+      18424,
+      18437,
+      18520,
+      18985,
+      19066,
+      19657
+    ],
+    "collision_detail": [
+      {
+        "id": 1212,
+        "source949_signature": "10i,1o,1l",
+        "base910_signature": "10i,1o,0l"
+      },
+      {
+        "id": 1526,
+        "source949_signature": "0i,0o,0l",
+        "base910_signature": "1i,0o,0l"
+      },
+      {
+        "id": 2995,
+        "source949_signature": "11i,1o,0l",
+        "base910_signature": "12i,1o,0l"
+      },
+      {
+        "id": 3686,
+        "source949_signature": "0i,1o,0l",
+        "base910_signature": "1i,0o,0l"
+      },
+      {
+        "id": 5360,
+        "source949_signature": "2i,0o,0l",
+        "base910_signature": "5i,0o,0l"
+      },
+      {
+        "id": 7775,
+        "source949_signature": "6i,1o,1l",
+        "base910_signature": "7i,1o,0l"
+      },
+      {
+        "id": 7852,
+        "source949_signature": "11i,1o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 7853,
+        "source949_signature": "15i,1o,0l",
+        "base910_signature": "1i,0o,0l"
+      },
+      {
+        "id": 7872,
+        "source949_signature": "4i,0o,0l",
+        "base910_signature": "3i,1o,0l"
+      },
+      {
+        "id": 7886,
+        "source949_signature": "4i,0o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 7889,
+        "source949_signature": "3i,0o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 7895,
+        "source949_signature": "11i,0o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 7909,
+        "source949_signature": "4i,0o,0l",
+        "base910_signature": "3i,0o,0l"
+      },
+      {
+        "id": 9731,
+        "source949_signature": "12i,0o,0l",
+        "base910_signature": "3i,0o,0l"
+      },
+      {
+        "id": 10643,
+        "source949_signature": "1i,0o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 10644,
+        "source949_signature": "3i,0o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 10684,
+        "source949_signature": "1i,0o,0l",
+        "base910_signature": "0i,0o,0l"
+      },
+      {
+        "id": 10699,
+        "source949_signature": "5i,0o,0l",
+        "base910_signature": "2i,0o,0l"
+      },
+      {
+        "id": 10700,
+        "source949_signature": "7i,0o,0l",
+        "base910_signature": "1i,1o,0l"
+      }
+    ],
+    "data_reference_counts": {
+      "achievement": 48,
+      "bas": 3,
+      "category": 6,
+      "clientinterface": 12,
+      "component": 1441,
+      "dbcolumn": 262,
+      "dbrow": 11,
+      "dbtable": 6,
+      "enum": 399,
+      "fontmetrics": 22,
+      "graphic": 214,
+      "interface": 23,
+      "inv": 35,
+      "model": 1,
+      "obj": 134,
+      "overlayinterface": 38,
+      "param": 1272,
+      "quest": 10,
+      "seq": 1,
+      "stat": 29,
+      "struct": 100,
+      "varbit": 15686,
+      "varclan": 1,
+      "varclansetting": 2,
+      "varclient": 2229,
+      "varplayer": 1474
+    },
+    "dynamic_reference_counts": {
+      "achievement": 2,
+      "bas": 2,
+      "component": 4198,
+      "dbrow": 504,
+      "enum": 199,
+      "fontmetrics": 145,
+      "graphic": 162,
+      "interface": 1,
+      "inv": 277,
+      "loc": 12,
+      "npc": 7,
+      "obj": 1970,
+      "overlayinterface": 10,
+      "quest": 47,
+      "seq": 8,
+      "stat": 160,
+      "struct": 2267,
+      "stylesheet": 1
+    },
+    "warning": "The full transitive data closure includes shared-platform dependencies and dynamic references; it is an upper bound, not a minimal ritual pack."
+  },
+  "ritual_data_identities": {
+    "graphics": {
+      "24449": "rs3_icon_filter_3",
+      "30605": "ui_necromancy_ritual_candle_1",
+      "30606": "ui_necromancy_ritual_candle_2",
+      "30616": "ui_necromancy_ritual_glyphs"
+    },
+    "fonts": {
+      "58": "cinzel_18pt_bold",
+      "167": "notosans_bold_12"
+    },
+    "stylesheets": {
+      "1": "background_default",
+      "96": "button_default",
+      "125": "checkbox_default_left_aligned"
+    },
+    "cursor": {
+      "46": "cursor_use"
+    },
+    "varplayer": {
+      "11112": "necro_ritual_perm_1"
+    }
+  },
+  "actionable_script_slice_dependencies": {
+    "external_gosub_callees": [
+      734,
+      1886,
+      2103,
+      2180,
+      2193,
+      2515,
+      2731,
+      3537,
+      3930,
+      4148,
+      4447,
+      4583,
+      6431,
+      7731,
+      7773,
+      7791,
+      8717,
+      8725,
+      8841,
+      9356,
+      10495,
+      12477,
+      12478,
+      13032,
+      13040
+    ],
+    "enums": [
+      6245,
+      7338,
+      9016,
+      12251,
+      14314,
+      15086,
+      15095,
+      15527,
+      16734,
+      16857,
+      16995,
+      17002,
+      17317,
+      17346,
+      17354,
+      17376,
+      17448,
+      17513,
+      17514,
+      17580,
+      17582,
+      17592,
+      17607,
+      17613
+    ],
+    "db_tables": [
+      234,
+      235,
+      236
+    ],
+    "db_fields": [
+      958480,
+      958545,
+      958592,
+      962560,
+      962576,
+      962592,
+      962608,
+      962609,
+      962610,
+      962611,
+      962640,
+      962656,
+      962672,
+      962688,
+      962704,
+      962720,
+      962736,
+      962768,
+      962784,
+      962800,
+      962832,
+      966674,
+      966704,
+      966736,
+      966768,
+      966784,
+      966800,
+      966816
+    ],
+    "varbits": {
+      "22875": "toplevel_v2_active_skinset",
+      "53463": "skillcape_perks_necromancy_alteration_glyph",
+      "53468": "quest_necromancy_city_band_trumpet_subquest",
+      "53496": "quest_necromancy_city_smith_main",
+      "53499": "quest_necromancy_harbinger_main",
+      "53546": "quest_necromancy_origins_main",
+      "53549": "quest_necromancy_tutorial_main",
+      "53833": "necro_ritual_site_tier",
+      "53835": "necro_ritual_recipe_selection_sort",
+      "53836": "necro_ritual_recipe_selection_filter_locked",
+      "53849": "necro_ritual_active_light_source_count",
+      "53853": "necro_ritual_active_glyph_1_recipe_count",
+      "53854": "necro_ritual_active_glyph_2_recipe_count",
+      "53855": "necro_ritual_active_glyph_3_recipe_count",
+      "53856": "necro_ritual_active_state",
+      "53865": "necro_ritual_active_required_glyph_1_count",
+      "53866": "necro_ritual_active_required_glyph_2_count",
+      "53867": "necro_ritual_active_required_glyph_3_count",
+      "53868": "necro_ritual_alteration_multiply",
+      "53874": "necro_ritual_active_alteration_multiply",
+      "53898": "necro_ritual_site_city_pedestal_state",
+      "54950": "buff_select_event_active_buff",
+      "54961": "buff_select_event_interface_outdated_days",
+      "55367": "quest_vorkath_main",
+      "55387": "necro_ritual_site_ungael_pedestal_state",
+      "55661": "trh_necro_ritual_glyph_box_choice",
+      "55662": "trh_necro_ritual_glyph_box_active",
+      "55911": "life_death_pickaxe",
+      "56740": "slayer_helmet_necromancy_attachment_unlocked",
+      "56981": "life_death_axe",
+      "58246": "quest_desert_finale_main",
+      "58531": "league_relic_necro_soul_multiplier"
+    },
+    "varplayer_ids": [
+      3079,
+      10642,
+      11112,
+      11130,
+      11131,
+      11175,
+      11176,
+      11177,
+      11181,
+      12314
+    ],
+    "varclient_ids": [
+      1700,
+      6403
+    ]
+  },
+  "ritual_ui_opcode_ids_949": {
+    "cc_button_setcantoggle": 770,
+    "cc_button_settoggled": 310,
+    "cc_check_set": 1281,
+    "cc_create": 1892,
+    "cc_deleteall": 524,
+    "cc_find": 781,
+    "cc_getheight": 816,
+    "cc_getid": 774,
+    "cc_getstylesheet": 565,
+    "cc_gettext": 1261,
+    "cc_getwidth": 963,
+    "cc_list_addentry": 992,
+    "cc_list_setentries": 1226,
+    "cc_list_setisselected": 37,
+    "cc_radiogroup_addoption": 1338,
+    "cc_radiogroup_setoptionselected": 1139,
+    "cc_scrollbar_setup": 856,
+    "cc_scrollbar_setvisible": 258,
+    "cc_setcolour": 2270,
+    "cc_setenabled": 1361,
+    "cc_setfeedbackmode": 1810,
+    "cc_setfill": 412,
+    "cc_setgraphic": 1045,
+    "cc_setobject_nonum": 891,
+    "cc_setonbuttonclick": 1704,
+    "cc_setondropdownselect": 236,
+    "cc_setonmouserepeat": 299,
+    "cc_setontimer": 1158,
+    "cc_setonvartransmit": 1088,
+    "cc_setop": 1203,
+    "cc_setoutline": 2090,
+    "cc_setposition": 1694,
+    "cc_setsize": 35,
+    "cc_setstylesheet": 553,
+    "cc_settext": 1602,
+    "cc_settextalign": 1297,
+    "cc_settextfont": 399,
+    "cc_settextshadow": 1807,
+    "cc_settiling": 869,
+    "cc_settrans": 1215,
+    "if_close": 784,
+    "if_find": 161,
+    "if_getheight": 450,
+    "if_gethide": 1516,
+    "if_getnextsubid": 2165,
+    "if_getstylesheet": 306,
+    "if_gettop": 388,
+    "if_getwidth": 193,
+    "if_setgraphic": 1550,
+    "if_sethide": 1710,
+    "if_setposition": 1924,
+    "if_setscrollpos": 1535,
+    "if_setscrollsize": 1791,
+    "if_setsize": 1794,
+    "if_settext": 1436
+  },
+  "native_widget_findings": {
+    "list": {
+      "runtime_type": 10,
+      "class_vtable": "0x0141daa8",
+      "methods": {
+        "set_enabled": "0x00424210",
+        "close_dropdown": "0x00434b30",
+        "compute_visible_height": "0x0043cac0",
+        "adjust_scroll": "0x0043cbe0",
+        "set_entry_selected": "0x0043cd80",
+        "handle_input_core": "0x0043d120",
+        "handle_input": "0x0043d530",
+        "resolve_entry_index": "0x0043dad0",
+        "add_entry": "0x0043dbc0",
+        "set_entry_icon": "0x0043e450",
+        "draw_entries": "0x00445b30",
+        "draw": "0x00446650",
+        "decode": "0x004532e0",
+        "apply_stylesheet": "0x0041f820"
+      },
+      "semantics": [
+        "Entries contain text, id, and hidden/disabled/selected flags.",
+        "Selection changes enqueue {entry_id,state} and honor the opcode fire-events flag.",
+        "Rendering and input include dropdown opening/closing, hover, scrolling, inertia, icons, and animation.",
+        "Disabling clears press and hover state and closes an open dropdown."
+      ]
+    },
+    "radiogroup": {
+      "runtime_type": 22,
+      "class_vtable": "0x01437628",
+      "methods": {
+        "insert_option": "0x00437b80",
+        "set_option_selected": "0x00438da0",
+        "handle_input": "0x00439280",
+        "draw": "0x0041e2f0",
+        "decode": "0x0046a000",
+        "apply_stylesheet": "0x0041ddf0"
+      },
+      "semantics": [
+        "Options are 0x40-byte records with a selected-state byte.",
+        "Layout uses column count, horizontal gap, row spacing or derived row height, style padding, a button resource, and a text style.",
+        "Native drawing advances per-option button state and uses style-provided font and control resources.",
+        "Selection maintains min/max/selected-count state and an event queue."
+      ]
+    },
+    "check": {
+      "runtime_type": 12,
+      "class_vtable": "0x01437dc0",
+      "methods": {
+        "set_enabled": "0x00413610",
+        "is_feedback_animating": "0x00413680",
+        "update_feedback_state": "0x0041edc0",
+        "handle_input": "0x00428840",
+        "draw": "0x0044ef20",
+        "decode": "0x0041e150",
+        "apply_stylesheet": "0x0041fe80"
+      },
+      "constructor_proof": {
+        "constructor": "FUN_00224000",
+        "instruction": "0x002243b9 MOV dword ptr [R12+0x1f4],0x4",
+        "component_subobject_offset": "0x20",
+        "component_check_mode_offset": "0x1d4",
+        "default_check_mode": 4
+      },
+      "semantics": [
+        "The control resource is driven through a feedback-state controller rather than a fixed two-sprite switch.",
+        "Alignment selects left/right placement and label alignment.",
+        "Text comes from the stylesheet font/text-style resource.",
+        "Input and drawing advance feedback animation state."
+      ]
+    },
+    "949_vs_948": {
+      "conclusion": "List, radiogroup, and check semantics are stable between 948-5 and 949-1; the prior 948 reverse engineering remains a valid semantic baseline for these families.",
+      "exact_instruction_matches": [
+        "cc_setenabled",
+        "cc_if_scrollbar_setup",
+        "cc_setfeedbackmode",
+        "cc_if_scrollbar_setvisible",
+        "CheckComponent::HandleInput",
+        "CheckComponent::Draw"
+      ]
+    }
+  },
+  "script_drift": [
+    {
+      "source949": 7909,
+      "current_compat": 20824,
+      "finding": "949 resolves or inherits a stylesheet, applies it, and calls cc_setenabled before populating the list. The current compatibility script discards the enabling argument and omits the style prefix."
+    },
+    {
+      "source949": 15961,
+      "current_compat": 20825,
+      "finding": "949 calls cc_scrollbar_setvisible(1) and cc_scrollbar_setup(16,16,1). The current compatibility script is a return stub."
+    },
+    {
+      "source949": 17785,
+      "callback949": 17792,
+      "finding": "949 registers cc_setonbuttonclick for each runtime recipe row. The current surgical rewrite removes the callback."
+    },
+    {
+      "source949": 10643,
+      "callback949": 10699,
+      "finding": "Stylesheet application registers a var-transmit callback for active skinset varbit 22875; the callback is absent from the current port source."
+    },
+    {
+      "source949": 10644,
+      "callback949": 10700,
+      "finding": "Text-style application registers a var-transmit callback for active skinset varbit 22875; the callback is absent from the current port source."
+    }
+  ],
+  "implemented_compatibility": [
+    {
+      "capability": "cc_setstylesheet, cc_button_setcantoggle, cc_button_settoggled, cc_check_set",
+      "status_before_audit": "Incorrectly neutralised during lowering despite existing compatibility handlers.",
+      "status_after_implementation": "Preserved by lowering and exercised by the deployed ritual script bundle."
+    },
+    {
+      "capability": "checkbox constructor mode",
+      "status_before_audit": "Java defaulted checkMode to 0, preventing cc_check_set from taking the native mode-4 path.",
+      "status_after_implementation": "Default corrected to 4 from the 949 constructor."
+    },
+    {
+      "capability": "cc_setenabled",
+      "status_after_implementation": "Generated compatibility op and common component state implemented."
+    },
+    {
+      "capability": "cc_setfeedbackmode",
+      "status_after_implementation": "Generated compatibility op and button feedback state implemented."
+    },
+    {
+      "capability": "scrollbar setup and visibility",
+      "status_after_implementation": "Generated compatibility ops, shared state, helper script, and ritual scroll regions implemented."
+    },
+    {
+      "capability": "runtime button callback 17792",
+      "status_after_implementation": "Imported and remapped; recipe-row selection/deselection and detail refresh run locally before IF_BUTTON handoff."
+    },
+    {
+      "capability": "static stylesheet resolution and popup ordering",
+      "status_after_implementation": "Common-tail stylesheet ids resolve during interface loading; exact sprite 15377 and authored-hidden popup subtree order are active."
+    },
+    {
+      "capability": "list/dropdown rendering and selection",
+      "status_after_implementation": "Exact stylesheet chrome, full focus popup, hover/selection, callback firing, sorting, and scissor restoration implemented."
+    },
+    {
+      "capability": "radiogroup rendering/input",
+      "status_after_implementation": "Exact 949 sprite 32369, style-170 geometry/text, hit testing, selection, callback, and output refresh implemented."
+    },
+    {
+      "capability": "check rendering/input",
+      "status_after_implementation": "Exact 949 sprite 15447, style-125 label geometry/text, scissor-safe rendering, local toggle, callback, and server handoff implemented."
+    }
+  ],
+  "current_compatibility_gaps": [
+    {
+      "capability": "skin callbacks 10699 and 10700",
+      "status": "Not imported; the fixed 910 compatibility skin does not live-switch when source varbit 22875 changes."
+    },
+    {
+      "capability": "full native feedback controllers",
+      "status": "The ritual-visible normal/hover/pressed/disabled and selected states are implemented, but not every intermediate native animation/controller state."
+    },
+    {
+      "capability": "generic list inertia and selection queue",
+      "status": "The ritual dropdown is complete; the full reusable modern list inertia and native queued-event model are not."
+    },
+    {
+      "capability": "generic radiogroup constraint edge cases",
+      "status": "The ritual single-selection path is complete; every min/max multi-selection edge case of the general 949 widget is not."
+    }
+  ]
+}

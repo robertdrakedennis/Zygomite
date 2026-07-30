@@ -13,6 +13,8 @@ impl Cs2Validator<'_> {
     pub(super) fn stack_effect_for(
         &self,
         instr: &crate::script::Instruction,
+        code: &[crate::script::Instruction],
+        index: usize,
         script_catalog: &crate::transpile::ScriptCatalog,
         script_signatures: &std::collections::HashMap<
             crate::transpile::ScriptId,
@@ -512,13 +514,13 @@ impl Cs2Validator<'_> {
                 ..StackEffect::none()
             },
             "db_findnext" => StackEffect::int_push(1),
-            // DB field arity depends on column schema. Keep validation
-            // conservative by modeling one unknown result instead of none.
-            "db_getfield" => StackEffect {
-                pops_int: 3,
-                pushes_unknown: 1,
-                ..StackEffect::none()
-            },
+            // `db_getfield` pushes the WHOLE column tuple (`elem0 … elemN-1`). The
+            // arity N depends on the column schema; when the field-id constant is
+            // visible just before this op AND the donor dbtable schema yields an
+            // all-int tuple, model the exact push count so the stack-balance check
+            // catches an arity-unaware lowering (push N vs a script wanting 1).
+            // Otherwise stay conservative: one unknown result.
+            "db_getfield" => self.db_getfield_effect(code, index),
             "db_find_get" | "db_getrowtable" => StackEffect {
                 pops_int: 1,
                 pushes_int: 1,
@@ -833,6 +835,77 @@ impl Cs2Validator<'_> {
             },
             _ => StackEffect::none(),
         }
+    }
+
+    /// Schema-aware `db_getfield` stack effect: pops `(row, field, index)` = 3 ints
+    /// and pushes the column's whole tuple. The wire shape is
+    /// `push <row>; push_constant_string int:<fieldId>; push <index>; db_getfield`,
+    /// so the field-id constant is two instructions back. When it is a visible
+    /// int constant AND the donor dbtable schema (`ctx.dbtables`, already loaded by
+    /// the resolver) yields an ALL-INT tuple for that `(table, column)`, model the
+    /// exact int push count — so a lowering that forgets the tuple over-/under-flows
+    /// the stack and the balance check flags it at validation time. Falls back to the
+    /// conservative single-unknown push for a non-constant field id, an absent table/
+    /// column, or a tuple with non-int elements (which would need typed push modeling).
+    fn db_getfield_effect(&self, code: &[crate::script::Instruction], index: usize) -> StackEffect {
+        let conservative = StackEffect {
+            pops_int: 3,
+            pushes_unknown: 1,
+            ..StackEffect::none()
+        };
+        let Some(arity) = self.db_getfield_tuple_arity(code, index) else {
+            return conservative;
+        };
+        StackEffect {
+            pops_int: 3,
+            pushes_int: arity,
+            ..StackEffect::none()
+        }
+    }
+
+    /// The all-int tuple arity of the column read by the `db_getfield` at `index`,
+    /// resolved from the field-id constant two instructions back through the donor
+    /// dbtable schema. `None` when the field id isn't a visible constant, the table/
+    /// column is absent, or any tuple element is non-int (long/string) — the caller
+    /// then stays conservative. The field id is unpacked with the build's db packing
+    /// ([`crate::port::book::DbFieldPacking`]): 910 = `table<<8 | column`.
+    fn db_getfield_tuple_arity(
+        &self,
+        code: &[crate::script::Instruction],
+        index: usize,
+    ) -> Option<usize> {
+        use crate::config::dbtype_base;
+        use crate::port::book::DbFieldPacking;
+
+        let field_insn = code.get(index.checked_sub(2)?)?;
+        if field_insn.command != "push_constant_string" {
+            return None;
+        }
+        let Operand::Int(packed) = field_insn.operand else {
+            return None;
+        };
+        // Build-aware unpacking (948 carries a tuple selector; 910 does not). The
+        // validated pack determines which packing the constant uses.
+        let packing = if self.ctx.build >= 919 {
+            DbFieldPacking::DONOR_948
+        } else {
+            DbFieldPacking::BASE_910
+        };
+        let field = packing.decode(packed);
+        let table = self.ctx.dbtables.get(&field.table)?;
+        let column = table
+            .columns
+            .iter()
+            .find(|c| u32::from(c.column) == field.column)?;
+        if column.tuple_types.is_empty()
+            || !column
+                .tuple_types
+                .iter()
+                .all(|&t| dbtype_base(t) == crate::config::DbTypeBase::Int)
+        {
+            return None;
+        }
+        Some(column.tuple_types.len())
     }
 
     /// Resolve a varp reference to determine which stack `push_var`/`pop_var` affects.
